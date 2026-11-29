@@ -242,3 +242,12 @@ All storyboards come from the real camera path (`blockout.py`). Composited versi
 | 0.03 / 0.43 / 0.97 | Portrait | `story_portrait_p*.png` | `ui_portrait_p*.png` |
 
 Overview sheets: `renders/phase2/sheet_desktop.png`, `renders/phase2/sheet_portrait.png`.
+
+### Storyboard review (final renders)
+- ✅ **Opening:** the grotto framing, the soft shaft backlighting the jellyfish, and the copy left in open water all read as intended. The jellyfish is about 60% of screen height.
+- ✅ **Descent / Craft / Technology:** speckled ledges, coral glow pools and column-base pools give localised light. The copy sits in calm negative space opposite the jellyfish.
+- ✅ **Arrival (0.88):** dark basin with sparse speckled fields (cyan, seafoam, violet, rare amber), and no copy, so the pause works.
+- ✅ **Finale (0.97):** the pulse backlights the Gate around the jellyfish without flooding the frame. The CTA reads clearly.
+- ⚠️ **Fixed in data, verify in Phase 5:** the desktop finale headline overlapped the tentacle tips. Finale bell NDC y is raised 0.32 → 0.42 (`JELLY_KEYS`).
+- ⚠️ **Stand-in only:** the gonad arcs read as dashes from side angles. The Phase 3 model must keep them diffuse and inside the bell.
+- Near marine-snow specks render as hexagons in Blender (low-poly specks under depth of field). At runtime they are soft discs.

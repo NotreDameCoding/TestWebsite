@@ -34,15 +34,15 @@ def render(img, p, out):
     from PIL import Image
     w, h = Image.open(img).size
     c = chapter_at(p)
-    lines = c["copy"] if c["text_slot"] else []
+    lines = c["copy"] if c["text_slot"] and abs(p - c["rest_p"]) <= 0.06 else []   # copy rests near rest_p only
     page = (TEMPLATE
             .replace("{{FONTS}}", FONTS.as_uri())
             .replace("{{IMG}}", pathlib.Path(img).resolve().as_uri())
-            .replace("{{SLOT}}", c["text_slot"] or "none")
+            .replace("{{SLOT}}", (c["text_slot"] or "none") if lines else "none")
             .replace("{{LAYOUT}}", "portrait" if w / h < 0.8 else "desktop")
             .replace("{{H1}}", html.escape(lines[0]) if lines else "")
             .replace("{{DEK}}", html.escape(lines[1]) if len(lines) > 1 else "")
-            .replace("{{CONTACT}}", "1" if c["id"] == "contact" else "0")
+            .replace("{{CONTACT}}", "1" if c["id"] == "contact" and lines else "0")
             .replace("{{DEPTH}}", f"{int(depth_at(p)):,} m")
             .replace("{{GAUGE}}", f"{p * 100:.1f}"))
     tmp = ROOT / ".build/overlay_tmp.html"; tmp.write_text(page)

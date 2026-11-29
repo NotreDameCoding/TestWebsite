@@ -1,0 +1,1566 @@
+{
+"seed": 1729,
+"count": 130,
+"emitters": [
+{
+"pos": [
+-3.03,
+8.66,
+-8.42
+],
+"color": "seafoam",
+"radius": 0.1,
+"strength": 18,
+"pulse_hz": 0.0,
+"zone": "twilight-shelf"
+},
+{
+"pos": [
+-6.16,
+9.5,
+-8.35
+],
+"color": "seafoam",
+"radius": 0.1,
+"strength": 18,
+"pulse_hz": 0.0,
+"zone": "twilight-shelf"
+},
+{
+"pos": [
+12.64,
+6.24,
+-7.19
+],
+"color": "seafoam",
+"radius": 0.1,
+"strength": 18,
+"pulse_hz": 0.0,
+"zone": "twilight-shelf"
+},
+{
+"pos": [
+13.31,
+12.81,
+-8.91
+],
+"color": "seafoam",
+"radius": 0.1,
+"strength": 18,
+"pulse_hz": 0.0,
+"zone": "twilight-shelf"
+},
+{
+"pos": [
+-9.15,
+29.83,
+-27.03
+],
+"color": "seafoam",
+"radius": 0.12028790080205032,
+"strength": 26.512611139497274,
+"pulse_hz": 0.3,
+"zone": "shelf-wall"
+},
+{
+"pos": [
+-9.52,
+16.23,
+-8.72
+],
+"color": "cyan",
+"radius": 0.16033475192186025,
+"strength": 19.031308207972423,
+"pulse_hz": 0.3,
+"zone": "shelf-wall"
+},
+{
+"pos": [
+-9.43,
+40.71,
+-27.09
+],
+"color": "seafoam",
+"radius": 0.0976972341825438,
+"strength": 19.312315743527762,
+"pulse_hz": 0.3,
+"zone": "shelf-wall"
+},
+{
+"pos": [
+-9.49,
+18.72,
+-16.53
+],
+"color": "cyan",
+"radius": 0.1532950394999834,
+"strength": 14.612644332555282,
+"pulse_hz": 0,
+"zone": "shelf-wall"
+},
+{
+"pos": [
+-9.65,
+44.85,
+-21.82
+],
+"color": "seafoam",
+"radius": 0.12468174654323053,
+"strength": 21.51631227845083,
+"pulse_hz": 0.15,
+"zone": "shelf-wall"
+},
+{
+"pos": [
+-10.4,
+45.19,
+-23.18
+],
+"color": "cyan",
+"radius": 0.1280000335503183,
+"strength": 24.75069037551597,
+"pulse_hz": 0.3,
+"zone": "shelf-wall"
+},
+{
+"pos": [
+-10.08,
+15.97,
+-6.32
+],
+"color": "cyan",
+"radius": 0.08494247345905166,
+"strength": 17.345172121669897,
+"pulse_hz": 0,
+"zone": "shelf-wall"
+},
+{
+"pos": [
+-10.59,
+17.05,
+-12.47
+],
+"color": "cyan",
+"radius": 0.14553555569684115,
+"strength": 29.066458953033823,
+"pulse_hz": 0.15,
+"zone": "shelf-wall"
+},
+{
+"pos": [
+-10.63,
+37.54,
+-40.99
+],
+"color": "cyan",
+"radius": 0.15361764820337048,
+"strength": 27.455133770071384,
+"pulse_hz": 0,
+"zone": "shelf-wall"
+},
+{
+"pos": [
+-9.01,
+31.98,
+-29.49
+],
+"color": "seafoam",
+"radius": 0.11442781107966479,
+"strength": 15.460683341722566,
+"pulse_hz": 0.3,
+"zone": "shelf-wall"
+},
+{
+"pos": [
+-10.24,
+21.24,
+-20.17
+],
+"color": "cyan",
+"radius": 0.09244967087516368,
+"strength": 27.601767659533614,
+"pulse_hz": 0,
+"zone": "shelf-wall"
+},
+{
+"pos": [
+-10.19,
+47.73,
+-24.36
+],
+"color": "seafoam",
+"radius": 0.15977367190826205,
+"strength": 18.693285443309136,
+"pulse_hz": 0.15,
+"zone": "shelf-wall"
+},
+{
+"pos": [
+-9.42,
+45.54,
+-29.08
+],
+"color": "seafoam",
+"radius": 0.1121102644433617,
+"strength": 28.50405391943668,
+"pulse_hz": 0.15,
+"zone": "shelf-wall"
+},
+{
+"pos": [
+-9.94,
+37.73,
+-31.78
+],
+"color": "cyan",
+"radius": 0.11942894142919244,
+"strength": 29.08075093476227,
+"pulse_hz": 0,
+"zone": "shelf-wall"
+},
+{
+"pos": [
+-9.23,
+44.81,
+-31.98
+],
+"color": "seafoam",
+"radius": 0.15948571446387094,
+"strength": 20.486773375754098,
+"pulse_hz": 0,
+"zone": "shelf-wall"
+},
+{
+"pos": [
+-10.93,
+32.3,
+-31.55
+],
+"color": "seafoam",
+"radius": 0.1755492205696341,
+"strength": 18.28710911541824,
+"pulse_hz": 0.3,
+"zone": "shelf-wall"
+},
+{
+"pos": [
+-9.89,
+25.42,
+-34.49
+],
+"color": "cyan",
+"radius": 0.13572065254771948,
+"strength": 14.628815754336777,
+"pulse_hz": 0.15,
+"zone": "shelf-wall"
+},
+{
+"pos": [
+-9.84,
+28.04,
+-32.15
+],
+"color": "cyan",
+"radius": 0.15048224497121182,
+"strength": 22.674652314421692,
+"pulse_hz": 0.3,
+"zone": "shelf-wall"
+},
+{
+"pos": [
+8.54,
+44.15,
+-45.45
+],
+"color": "cyan",
+"radius": 0.09312689126287073,
+"strength": 33.600000164874075,
+"pulse_hz": 0.2,
+"zone": "coral-terrace"
+},
+{
+"pos": [
+6.94,
+41.63,
+-45.17
+],
+"color": "seafoam",
+"radius": 0.08692772768285148,
+"strength": 32.03808793489532,
+"pulse_hz": 0,
+"zone": "coral-terrace"
+},
+{
+"pos": [
+6.59,
+39.88,
+-44.47
+],
+"color": "cyan",
+"radius": 0.08641194485055986,
+"strength": 26.337787030232608,
+"pulse_hz": 0.2,
+"zone": "coral-terrace"
+},
+{
+"pos": [
+3.44,
+24.0,
+-41.72
+],
+"color": "seafoam",
+"radius": 0.08764568439332787,
+"strength": 31.443724803151113,
+"pulse_hz": 0.2,
+"zone": "coral-terrace"
+},
+{
+"pos": [
+7.17,
+28.21,
+-42.97
+],
+"color": "seafoam",
+"radius": 0.10363313921383677,
+"strength": 30.537717177748824,
+"pulse_hz": 0.35,
+"zone": "coral-terrace"
+},
+{
+"pos": [
+5.38,
+26.36,
+-42.87
+],
+"color": "seafoam",
+"radius": 0.1378533658888119,
+"strength": 22.202271374057087,
+"pulse_hz": 0.2,
+"zone": "coral-terrace"
+},
+{
+"pos": [
+-6.74,
+41.62,
+-45.14
+],
+"color": "seafoam",
+"radius": 0.14015029816712854,
+"strength": 31.145759830112752,
+"pulse_hz": 0,
+"zone": "coral-terrace"
+},
+{
+"pos": [
+-4.88,
+42.17,
+-44.11
+],
+"color": "cyan",
+"radius": 0.09909979729186445,
+"strength": 37.71345643813862,
+"pulse_hz": 0.2,
+"zone": "coral-terrace"
+},
+{
+"pos": [
+-4.05,
+40.75,
+-45.14
+],
+"color": "seafoam",
+"radius": 0.10303257225017426,
+"strength": 33.98746125725102,
+"pulse_hz": 0.35,
+"zone": "coral-terrace"
+},
+{
+"pos": [
+-5.89,
+44.89,
+-45.18
+],
+"color": "seafoam",
+"radius": 0.13105819807551472,
+"strength": 38.335213351811966,
+"pulse_hz": 0,
+"zone": "coral-terrace"
+},
+{
+"pos": [
+-11.31,
+48.08,
+-31.03
+],
+"color": "cyan",
+"radius": 0.09296552569553575,
+"strength": 38.241151413168254,
+"pulse_hz": 0.35,
+"zone": "coral-terrace"
+},
+{
+"pos": [
+-11.07,
+50.09,
+-31.96
+],
+"color": "seafoam",
+"radius": 0.1391078459223373,
+"strength": 27.009420943497176,
+"pulse_hz": 0.2,
+"zone": "coral-terrace"
+},
+{
+"pos": [
+-8.66,
+44.41,
+-45.97
+],
+"color": "seafoam",
+"radius": 0.1208505024753406,
+"strength": 36.7277461306495,
+"pulse_hz": 0.35,
+"zone": "coral-terrace"
+},
+{
+"pos": [
+-6.76,
+40.91,
+-44.29
+],
+"color": "seafoam",
+"radius": 0.10333786624362168,
+"strength": 31.920221239560753,
+"pulse_hz": 0,
+"zone": "coral-terrace"
+},
+{
+"pos": [
+-9.33,
+43.52,
+-43.04
+],
+"color": "cyan",
+"radius": 0.08199054909143466,
+"strength": 37.15819822274183,
+"pulse_hz": 0.35,
+"zone": "coral-terrace"
+},
+{
+"pos": [
+-6.53,
+42.04,
+-45.23
+],
+"color": "cyan",
+"radius": 0.12041935076577873,
+"strength": 27.051283335501743,
+"pulse_hz": 0.2,
+"zone": "coral-terrace"
+},
+{
+"pos": [
+7.12,
+31.0,
+-43.2
+],
+"color": "seafoam",
+"radius": 0.10102742264530062,
+"strength": 22.424265544474142,
+"pulse_hz": 0.35,
+"zone": "coral-terrace"
+},
+{
+"pos": [
+6.12,
+34.36,
+-44.04
+],
+"color": "seafoam",
+"radius": 0.09069854914009345,
+"strength": 26.790657279695182,
+"pulse_hz": 0.2,
+"zone": "coral-terrace"
+},
+{
+"pos": [
+-13.6,
+52.12,
+-15.63
+],
+"color": "seafoam",
+"radius": 0.1348536103207159,
+"strength": 37.30367314370089,
+"pulse_hz": 0,
+"zone": "coral-terrace"
+},
+{
+"pos": [
+-13.13,
+48.58,
+-17.85
+],
+"color": "seafoam",
+"radius": 0.1161364916128897,
+"strength": 22.64168134406031,
+"pulse_hz": 0.35,
+"zone": "coral-terrace"
+},
+{
+"pos": [
+-9.16,
+50.39,
+-44.88
+],
+"color": "seafoam",
+"radius": 0.14379150050501588,
+"strength": 22.820066441656433,
+"pulse_hz": 0.2,
+"zone": "coral-terrace"
+},
+{
+"pos": [
+8.81,
+52.71,
+-49.95
+],
+"color": "seafoam",
+"radius": 0.14902197140087126,
+"strength": 33.203987379606595,
+"pulse_hz": 0,
+"zone": "coral-terrace"
+},
+{
+"pos": [
+8.14,
+52.14,
+-48.37
+],
+"color": "seafoam",
+"radius": 0.10867583337575407,
+"strength": 30.804038615364703,
+"pulse_hz": 0.35,
+"zone": "coral-terrace"
+},
+{
+"pos": [
+5.31,
+53.17,
+-49.6
+],
+"color": "cyan",
+"radius": 0.12412819987569203,
+"strength": 27.433071899982323,
+"pulse_hz": 0.35,
+"zone": "coral-terrace"
+},
+{
+"pos": [
+10.69,
+52.32,
+-47.86
+],
+"color": "seafoam",
+"radius": 0.12901871051632577,
+"strength": 27.58834238893195,
+"pulse_hz": 0,
+"zone": "coral-terrace"
+},
+{
+"pos": [
+12.35,
+54.39,
+-54.27
+],
+"color": "seafoam",
+"radius": 0.13790004895183094,
+"strength": 36.12219690034558,
+"pulse_hz": 0.2,
+"zone": "coral-terrace"
+},
+{
+"pos": [
+10.81,
+50.16,
+-46.5
+],
+"color": "seafoam",
+"radius": 0.10217016138044316,
+"strength": 30.135696012778602,
+"pulse_hz": 0,
+"zone": "coral-terrace"
+},
+{
+"pos": [
+14.27,
+52.74,
+-46.26
+],
+"color": "seafoam",
+"radius": 0.10504847345456046,
+"strength": 31.434926124822848,
+"pulse_hz": 0.35,
+"zone": "coral-terrace"
+},
+{
+"pos": [
+11.73,
+54.26,
+-54.86
+],
+"color": "cyan",
+"radius": 0.14638421477685765,
+"strength": 28.057138823640607,
+"pulse_hz": 0.35,
+"zone": "coral-terrace"
+},
+{
+"pos": [
+-6.16,
+71.74,
+-72.86
+],
+"color": "cyan",
+"radius": 0.14957953084745837,
+"strength": 45.16606652234323,
+"pulse_hz": 0.08,
+"zone": "basalt-trench"
+},
+{
+"pos": [
+-13.24,
+68.4,
+-71.88
+],
+"color": "cyan",
+"radius": 0.1095640514849065,
+"strength": 49.56667329508216,
+"pulse_hz": 0.08,
+"zone": "basalt-trench"
+},
+{
+"pos": [
+11.85,
+84.79,
+-61.99
+],
+"color": "cyan",
+"radius": 0.11313952927061527,
+"strength": 29.997448358046242,
+"pulse_hz": 0.1,
+"zone": "basalt-trench"
+},
+{
+"pos": [
+6.63,
+85.19,
+-76.82
+],
+"color": "cyan",
+"radius": 0.15707333227230474,
+"strength": 41.466878257277266,
+"pulse_hz": 0.08,
+"zone": "basalt-trench"
+},
+{
+"pos": [
+17.54,
+63.68,
+-64.08
+],
+"color": "cyan",
+"radius": 0.1221633533567204,
+"strength": 33.49401172109917,
+"pulse_hz": 0.1,
+"zone": "basalt-trench"
+},
+{
+"pos": [
+12.69,
+66.83,
+-71.65
+],
+"color": "cyan",
+"radius": 0.16239899050410134,
+"strength": 53.36124519215471,
+"pulse_hz": 0.0,
+"zone": "basalt-trench"
+},
+{
+"pos": [
+-14.2,
+59.34,
+-54.83
+],
+"color": "amber",
+"radius": 0.18215126140237,
+"strength": 23.46184262800262,
+"pulse_hz": 0.25,
+"zone": "basalt-trench"
+},
+{
+"pos": [
+-18.04,
+62.56,
+-63.49
+],
+"color": "cyan",
+"radius": 0.1439715624498563,
+"strength": 50.69716096015117,
+"pulse_hz": 0.0,
+"zone": "basalt-trench"
+},
+{
+"pos": [
+10.31,
+85.44,
+-75.66
+],
+"color": "cyan",
+"radius": 0.13167974349932524,
+"strength": 28.20076589232748,
+"pulse_hz": 0.25,
+"zone": "basalt-trench"
+},
+{
+"pos": [
+5.44,
+84.08,
+-78.07
+],
+"color": "cyan",
+"radius": 0.1455596948871465,
+"strength": 52.942615120862044,
+"pulse_hz": 0.0,
+"zone": "basalt-trench"
+},
+{
+"pos": [
+-19.24,
+83.81,
+-72.5
+],
+"color": "cyan",
+"radius": 0.10794921825137477,
+"strength": 42.67924631104419,
+"pulse_hz": 0.08,
+"zone": "basalt-trench"
+},
+{
+"pos": [
+-15.81,
+68.16,
+-73.24
+],
+"color": "cyan",
+"radius": 0.10729059561851326,
+"strength": 43.298845011719116,
+"pulse_hz": 0.08,
+"zone": "basalt-trench"
+},
+{
+"pos": [
+12.29,
+71.27,
+-67.17
+],
+"color": "violet",
+"radius": 0.13052570069672925,
+"strength": 28.262910751150812,
+"pulse_hz": 0.1,
+"zone": "basalt-trench"
+},
+{
+"pos": [
+9.93,
+70.09,
+-73.52
+],
+"color": "cyan",
+"radius": 0.16280743333849224,
+"strength": 42.17385046544221,
+"pulse_hz": 0.0,
+"zone": "basalt-trench"
+},
+{
+"pos": [
+3.9,
+82.77,
+-75.23
+],
+"color": "cyan",
+"radius": 0.15275207127690235,
+"strength": 51.024684184225535,
+"pulse_hz": 0.0,
+"zone": "basalt-trench"
+},
+{
+"pos": [
+-12.39,
+69.4,
+-72.11
+],
+"color": "cyan",
+"radius": 0.11187845871220374,
+"strength": 53.562088772952066,
+"pulse_hz": 0.0,
+"zone": "basalt-trench"
+},
+{
+"pos": [
+13.27,
+80.99,
+-73.86
+],
+"color": "cyan",
+"radius": 0.16653694264339616,
+"strength": 44.81228020187969,
+"pulse_hz": 0.0,
+"zone": "basalt-trench"
+},
+{
+"pos": [
+7.08,
+85.38,
+-81.73
+],
+"color": "cyan",
+"radius": 0.15860456435476078,
+"strength": 51.932917818242785,
+"pulse_hz": 0.0,
+"zone": "basalt-trench"
+},
+{
+"pos": [
+-7.06,
+77.37,
+-63.44
+],
+"color": "violet",
+"radius": 0.17776267541919685,
+"strength": 32.18089469042704,
+"pulse_hz": 0.1,
+"zone": "basalt-trench"
+},
+{
+"pos": [
+-6.53,
+76.9,
+-75.09
+],
+"color": "cyan",
+"radius": 0.17533724938535303,
+"strength": 33.81483047844029,
+"pulse_hz": 0.08,
+"zone": "basalt-trench"
+},
+{
+"pos": [
+12.47,
+86.79,
+-78.35
+],
+"color": "cyan",
+"radius": 0.14598555992503587,
+"strength": 33.84707317968592,
+"pulse_hz": 0.0,
+"zone": "basalt-trench"
+},
+{
+"pos": [
+13.06,
+84.44,
+-70.74
+],
+"color": "amber",
+"radius": 0.10471013968445211,
+"strength": 22.55613119423705,
+"pulse_hz": 0.25,
+"zone": "basalt-trench"
+},
+{
+"pos": [
+15.87,
+75.25,
+-73.04
+],
+"color": "cyan",
+"radius": 0.1227688038108818,
+"strength": 44.79370803887235,
+"pulse_hz": 0.08,
+"zone": "basalt-trench"
+},
+{
+"pos": [
+8.79,
+82.83,
+-75.08
+],
+"color": "cyan",
+"radius": 0.11882923612253278,
+"strength": 32.33965382353615,
+"pulse_hz": 0.0,
+"zone": "basalt-trench"
+},
+{
+"pos": [
+14.1,
+60.37,
+-71.98
+],
+"color": "cyan",
+"radius": 0.11787076366642561,
+"strength": 41.44842899074732,
+"pulse_hz": 0.08,
+"zone": "basalt-trench"
+},
+{
+"pos": [
+-7.07,
+60.93,
+-58.21
+],
+"color": "violet",
+"radius": 0.16001366173278814,
+"strength": 33.64721343291155,
+"pulse_hz": 0.25,
+"zone": "basalt-trench"
+},
+{
+"pos": [
+-7.08,
+62.73,
+-70.86
+],
+"color": "cyan",
+"radius": 0.15584232743821286,
+"strength": 45.377111201341,
+"pulse_hz": 0.0,
+"zone": "basalt-trench"
+},
+{
+"pos": [
+-15.95,
+86.36,
+-75.05
+],
+"color": "cyan",
+"radius": 0.1576522516942756,
+"strength": 50.53411967367263,
+"pulse_hz": 0.0,
+"zone": "basalt-trench"
+},
+{
+"pos": [
+6.87,
+118.86,
+-98.71
+],
+"color": "seafoam",
+"radius": 0.22944582511369987,
+"strength": 10.405925021889411,
+"pulse_hz": 0.12,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+-3.98,
+134.33,
+-99.44
+],
+"color": "cyan",
+"radius": 0.2780201753136182,
+"strength": 24.46712357527576,
+"pulse_hz": 0.2,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+-27.71,
+183.99,
+-98.96
+],
+"color": "amber",
+"radius": 0.1685330680292229,
+"strength": 24.815421999495996,
+"pulse_hz": 0.05,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+-16.77,
+126.19,
+-99.73
+],
+"color": "cyan",
+"radius": 0.1714913408614056,
+"strength": 12.039712056908067,
+"pulse_hz": 0.12,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+-39.08,
+166.74,
+-98.99
+],
+"color": "seafoam",
+"radius": 0.28323657266837987,
+"strength": 18.36305328487314,
+"pulse_hz": 0.12,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+-18.38,
+170.94,
+-99.64
+],
+"color": "amber",
+"radius": 0.1646077386571122,
+"strength": 18.72165517708805,
+"pulse_hz": 0.05,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+-2.35,
+122.86,
+-99.73
+],
+"color": "seafoam",
+"radius": 0.1630624490399044,
+"strength": 10.577631825804444,
+"pulse_hz": 0.12,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+-30.64,
+133.28,
+-98.68
+],
+"color": "violet",
+"radius": 0.18001707967953337,
+"strength": 12.867005295776993,
+"pulse_hz": 0.2,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+-13.37,
+167.52,
+-99.52
+],
+"color": "cyan",
+"radius": 0.2090725705014588,
+"strength": 16.62721412620148,
+"pulse_hz": 0.05,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+18.42,
+126.83,
+-99.19
+],
+"color": "cyan",
+"radius": 0.22830375856191637,
+"strength": 24.920012238467685,
+"pulse_hz": 0.2,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+44.94,
+161.0,
+-99.73
+],
+"color": "violet",
+"radius": 0.1448503140466817,
+"strength": 19.113742945119952,
+"pulse_hz": 0.2,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+2.27,
+116.75,
+-98.94
+],
+"color": "amber",
+"radius": 0.18731017040256182,
+"strength": 21.52520618211617,
+"pulse_hz": 0.12,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+-33.51,
+138.87,
+-99.12
+],
+"color": "cyan",
+"radius": 0.237656138471241,
+"strength": 19.604092759648903,
+"pulse_hz": 0.12,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+-18.03,
+125.67,
+-99.65
+],
+"color": "seafoam",
+"radius": 0.19459217223853703,
+"strength": 19.823117422496743,
+"pulse_hz": 0.05,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+11.15,
+113.52,
+-99.72
+],
+"color": "seafoam",
+"radius": 0.16743778479103147,
+"strength": 11.713500904565244,
+"pulse_hz": 0.2,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+-40.48,
+173.13,
+-98.95
+],
+"color": "seafoam",
+"radius": 0.22424652090555058,
+"strength": 20.24351872336336,
+"pulse_hz": 0.12,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+24.2,
+174.05,
+-99.78
+],
+"color": "seafoam",
+"radius": 0.15671951231829512,
+"strength": 13.178400982326544,
+"pulse_hz": 0.2,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+-46.2,
+156.41,
+-99.04
+],
+"color": "seafoam",
+"radius": 0.23799351769577998,
+"strength": 22.89055013486123,
+"pulse_hz": 0.05,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+13.98,
+152.84,
+-99.46
+],
+"color": "amber",
+"radius": 0.1684615502672656,
+"strength": 14.411049347992838,
+"pulse_hz": 0.12,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+37.21,
+142.39,
+-98.52
+],
+"color": "seafoam",
+"radius": 0.16935427029575678,
+"strength": 16.556434985291187,
+"pulse_hz": 0.05,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+19.7,
+163.8,
+-99.46
+],
+"color": "seafoam",
+"radius": 0.12692736132323132,
+"strength": 11.715408913883648,
+"pulse_hz": 0.12,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+-29.5,
+135.21,
+-98.83
+],
+"color": "amber",
+"radius": 0.28001992102113216,
+"strength": 24.71373956834861,
+"pulse_hz": 0.05,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+33.61,
+156.32,
+-98.77
+],
+"color": "seafoam",
+"radius": 0.16816946533260013,
+"strength": 10.710660275316512,
+"pulse_hz": 0.12,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+-18.52,
+119.01,
+-98.82
+],
+"color": "amber",
+"radius": 0.2270514062408488,
+"strength": 20.445296998893696,
+"pulse_hz": 0.05,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+-40.69,
+142.05,
+-99.5
+],
+"color": "cyan",
+"radius": 0.1549676183932685,
+"strength": 16.580397023373337,
+"pulse_hz": 0.12,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+23.27,
+168.69,
+-99.49
+],
+"color": "seafoam",
+"radius": 0.13607699337885446,
+"strength": 24.28273062586646,
+"pulse_hz": 0.2,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+5.0,
+175.85,
+-99.44
+],
+"color": "cyan",
+"radius": 0.18350862947531507,
+"strength": 25.904831932084583,
+"pulse_hz": 0.05,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+8.28,
+183.2,
+-100.37
+],
+"color": "amber",
+"radius": 0.14012252646199325,
+"strength": 20.741212021026378,
+"pulse_hz": 0.2,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+-21.19,
+170.28,
+-99.9
+],
+"color": "amber",
+"radius": 0.2771018396203818,
+"strength": 11.072559812372376,
+"pulse_hz": 0.2,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+-38.04,
+158.97,
+-99.0
+],
+"color": "cyan",
+"radius": 0.17892878308750268,
+"strength": 19.842389343844758,
+"pulse_hz": 0.05,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+15.39,
+130.81,
+-99.44
+],
+"color": "seafoam",
+"radius": 0.25902075427050486,
+"strength": 21.870125683265876,
+"pulse_hz": 0.05,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+-18.23,
+119.0,
+-98.83
+],
+"color": "violet",
+"radius": 0.24989710797847792,
+"strength": 16.733083849482583,
+"pulse_hz": 0.05,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+-36.46,
+164.01,
+-99.19
+],
+"color": "seafoam",
+"radius": 0.1249523049368535,
+"strength": 12.734502413036232,
+"pulse_hz": 0.12,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+-28.73,
+155.46,
+-99.02
+],
+"color": "violet",
+"radius": 0.1447494910262624,
+"strength": 15.424920482528677,
+"pulse_hz": 0.12,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+-37.62,
+153.38,
+-99.37
+],
+"color": "seafoam",
+"radius": 0.1755975282102058,
+"strength": 16.047086354357265,
+"pulse_hz": 0.12,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+24.8,
+143.72,
+-100.03
+],
+"color": "cyan",
+"radius": 0.14557525981786765,
+"strength": 19.282846413944185,
+"pulse_hz": 0.12,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+-18.26,
+144.34,
+-98.72
+],
+"color": "seafoam",
+"radius": 0.13567399841443556,
+"strength": 23.99804787233625,
+"pulse_hz": 0.12,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+43.64,
+172.42,
+-100.2
+],
+"color": "cyan",
+"radius": 0.2938379595867473,
+"strength": 14.09526029235819,
+"pulse_hz": 0.2,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+27.29,
+131.96,
+-99.07
+],
+"color": "seafoam",
+"radius": 0.2037352502044223,
+"strength": 15.124809631085173,
+"pulse_hz": 0.05,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+37.9,
+155.79,
+-98.7
+],
+"color": "amber",
+"radius": 0.15669652099532413,
+"strength": 21.233772716550757,
+"pulse_hz": 0.12,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+4.22,
+169.06,
+-99.06
+],
+"color": "seafoam",
+"radius": 0.24333799376787452,
+"strength": 18.22831895269715,
+"pulse_hz": 0.05,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+23.01,
+133.51,
+-99.62
+],
+"color": "amber",
+"radius": 0.26869763790469614,
+"strength": 10.928732140875534,
+"pulse_hz": 0.12,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+39.31,
+119.91,
+-98.13
+],
+"color": "violet",
+"radius": 0.14198291534580568,
+"strength": 10.466994212208931,
+"pulse_hz": 0.05,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+3.55,
+172.24,
+-98.49
+],
+"color": "seafoam",
+"radius": 0.2280014248002528,
+"strength": 11.377452948621128,
+"pulse_hz": 0.2,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+-37.41,
+169.78,
+-99.18
+],
+"color": "seafoam",
+"radius": 0.21696851640265175,
+"strength": 16.477425396545392,
+"pulse_hz": 0.05,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+14.26,
+121.61,
+-99.26
+],
+"color": "violet",
+"radius": 0.2358963344409835,
+"strength": 14.263184287375934,
+"pulse_hz": 0.05,
+"zone": "abyssal-basin"
+},
+{
+"pos": [
+-5.11,
+1.71,
+-4.31
+],
+"color": "seafoam",
+"radius": 0.08,
+"strength": 14,
+"pulse_hz": 0.2,
+"zone": "grotto"
+},
+{
+"pos": [
+-5.55,
+1.8,
+-4.08
+],
+"color": "cyan",
+"radius": 0.08,
+"strength": 14,
+"pulse_hz": 0.2,
+"zone": "grotto"
+},
+{
+"pos": [
+-2.95,
+2.91,
+-3.83
+],
+"color": "cyan",
+"radius": 0.08,
+"strength": 14,
+"pulse_hz": 0.2,
+"zone": "grotto"
+},
+{
+"pos": [
+-5.8,
+2.82,
+-3.86
+],
+"color": "cyan",
+"radius": 0.08,
+"strength": 14,
+"pulse_hz": 0.2,
+"zone": "grotto"
+},
+{
+"pos": [
+-3.99,
+1.76,
+-4.13
+],
+"color": "cyan",
+"radius": 0.08,
+"strength": 14,
+"pulse_hz": 0.2,
+"zone": "grotto"
+}
+]
+}

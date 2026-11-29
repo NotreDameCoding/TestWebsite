@@ -2,8 +2,8 @@
 
 | Phase | Model | Status |
 |---|---|---|
-| 1 Audit and technical blueprint | Opus | ✅ Complete, awaiting approval |
-| 2 Visual architecture and asset planning | Opus | ⏸ Not started (needs approval) |
+| 1 Audit and technical blueprint | Opus | ✅ Complete (approved) |
+| 2 Visual architecture and asset planning | Opus | ✅ Complete, awaiting approval |
 | 3 Jellyfish modelling | Sonnet | — |
 | 4 Blender environment | Sonnet | — |
 | 5 Three.js scene and rendering | Sonnet | — |
@@ -71,5 +71,51 @@
 - D6: **installed** `threejs-shaders`, `threejs-postprocessing`, `threejs-materials`, `threejs-performance`, `threejs-asset-pipeline` (CloudAI-X/threejs-skills) and `gsap-core`, `gsap-timeline`, `gsap-performance` (greensock/gsap-skills). 24 skills total.
 - D7: **vanilla Three.js + TypeScript + Vite, without R3F.**
 
-### Exact next action
+### Exact next action (Phase 1, superseded)
 Wait for the user's approval to begin Phase 2. Then start **Phase 2 (Opus)**: read `CLAUDE.md`, this file and `docs/BLUEPRINT.md`, restore tooling, and produce `docs/VISUAL_ARCHITECTURE.md` with design tokens, camera path, zones, jellyfish placement, lighting hierarchy, asset list and budgets, plus greybox storyboard renders from the real camera path.
+
+---
+
+## Phase 2 — Visual architecture and asset planning (2026-11-29)
+
+### Completed
+- **Narrative and camera source of truth:** `blender/layout/narrative.py`. It holds 5 chapters with scroll ranges, rest points, copy and text slots; 12 camera keys (Catmull-Rom with eased rests); jellyfish framing in camera space (screen slot plus distance); light keys (downwell, fog colour, visibility, exposure); and pulse events.
+- **Greybox blockout:** `blender/layout/blockout.py` (layout aid only, never ships). It builds the descent terrain profile, zone walls, grotto opening, coral, columns, the Gate, distant silhouettes, about 180 speckled glow emitters (exported as `glow_emitters_plan.json`), light shafts (separate view layer, added after fog), marine snow with depth of field, and the jellyfish stand-in. It renders storyboards from the real camera path.
+- **Storyboards:** 6 desktop and 3 portrait frames in `docs/renders/phase2/`, plus type-composited versions (`ui_*.png`) and overview sheets (`sheet_desktop.png`, `sheet_portrait.png`).
+- **Storyboard overlay tool:** `tools/storyboard/overlay.py` and `overlay.html`. They set the real copy, navigation, depth gauge and CTA using the design tokens.
+- **`docs/VISUAL_ARCHITECTURE.md`:** references, principles, design tokens (colour, type, layout), zones, camera and framing, lighting hierarchy, scroll progression, effects plan, the jellyfish brief for Phase 3, the asset list and budgets, and the storyboard review.
+
+### Owner direction received this phase
+- Contact email for the site: **Blakewestin1f@gmail.com**.
+- Reference images. Background grotto (heavy influence) and jellyfish (light influence) are described in VISUAL_ARCHITECTURE §1. The images are local only in `.build/refs/` (third-party, not committed).
+- The background direction was good. Keep it and layer the reference qualities on top.
+- Jellyfish: **bigger** (≈55–60% of screen height through Technology, then about 10% more), **slightly wider** (1.1 m bell, ≈2.4:1), **slightly pinker** (rose core, oral arms and speckles; periwinkle rim).
+
+### Key decisions
+- Typography: **Fraunces** (SOFT 100, weight 300) for display and **Hanken Grotesk** for body and UI, both self-hosted via @fontsource. Rose (`--glow-rose`) is reserved for the jellyfish.
+- The world is a descending corridor of 5 zones. The Gate (a hero arch) stays hidden until the final pulse backlights it.
+- Light shafts must be composited after fog. The blockout proved that transparent shafts get erased by distance fog otherwise.
+- Pulses never flood-fill. The final pulse backlights rather than floods (an early version that blew the floor out was rejected).
+
+### Skills used
+`frontend-design` (token plan, review against generic defaults, copy guidance), `threejs-animation` and `shader-glsl` (effects plan), `particle-system` (marine snow plan), `accessible-animation` (reduced-motion tiers carried forward), `threejs-performance` and `threejs-asset-pipeline` (budgets).
+
+### Tests performed
+| Check | Result |
+|---|---|
+| Blockout builds and renders headless (Cycles CPU, 1280×720 at 40 samples, plus 540×1170 portrait) | ✅ 9 frames, about 4–8 min each |
+| Fog compositing artifacts (edge lines, shafts erased) | ❌ → ✅ fixed (alpha-over before fog, separate shafts view layer) |
+| Jellyfish fits the frame at every key (computed NDC extents) | ✅ bell top ≤ 0.65, tips ≥ −0.85 |
+| Type overlay on all frames (real fonts, Chromium) | ✅ |
+| Finale copy against the jellyfish | ⚠️ overlap → data fixed (NDC y 0.42). The re-render was not done, so this must be verified in Phase 5. |
+
+### Known limitations
+- Storyboards are greybox. Materials, the jellyfish stand-in, and the hexagonal bokeh are not representative of final quality.
+- Phase 2 does not cover portrait framing for every chapter (only Opening, Craft and Contact were rendered).
+
+### Exact next action
+Wait for the owner's approval to begin **Phase 3 (jellyfish modelling, Sonnet)**:
+1. Read `CLAUDE.md`, this file, and VISUAL_ARCHITECTURE §8 (jellyfish brief).
+2. Build `blender/assets/jellyfish/build.py`: 1.1 m ruffled bell with 14 lobes, inner and outer surfaces, 4 horseshoe gonads, canals, manubrium, 4 frilled rose oral arms, 16 tentacles, marginal fringe, photophore points, and the rig attributes `_STRAND`, `_S`, `_RADIAL`, `_LOBE`.
+3. Preview renders at the storyboard viewing distances (no anatomy close-ups).
+4. Export the GLB and verify the attributes.

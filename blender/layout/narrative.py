@@ -70,8 +70,8 @@ JELLY_KEYS = [
     (0.64, 0.30, 0.35, 5.0),
     (0.76, 0.05, 0.36, 5.9),
     (0.88, 0.00, 0.36, 6.8),
-    (0.97, 0.00, 0.32, 7.7),
-    (1.00, 0.00, 0.32, 7.7),
+    (0.97, 0.00, 0.42, 7.7),   # raised after storyboard review: tips must clear the finale copy
+    (1.00, 0.00, 0.42, 7.7),
 ]
 
 # Portrait (< 0.8 aspect) override: jellyfish centred high, copy in lower third.
