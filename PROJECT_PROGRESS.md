@@ -4,9 +4,9 @@
 |---|---|---|
 | 1 Audit and technical blueprint | Opus | ✅ Complete (approved) |
 | 2 Visual architecture and asset planning | Opus | ✅ Complete (approved) |
-| 3 Jellyfish modelling | Sonnet | ✅ Complete, awaiting approval |
-| 4 Blender environment | Sonnet | — |
-| 5 Three.js scene and rendering | Sonnet | — |
+| 3 Jellyfish modelling | Sonnet | ✅ Complete (approved) |
+| 4 Blender environment | Sonnet | ✅ Complete (final renders reviewed) |
+| 5 Three.js scene and rendering | Sonnet | ✅ Built and verified; **HOLD: owner has changes to make before Phase 6** |
 | 6 Organic animation and interactions | Sonnet | — |
 | 7 Scroll narrative and interface | Sonnet | — |
 | 8 Integration and visual refinement | Opus | — |
@@ -169,3 +169,21 @@ Wait for the owner's approval to begin **Phase 4 (Blender environment, Sonnet)**
 1. Read `CLAUDE.md`, this file, and `VISUAL_ARCHITECTURE.md` (zones, asset list, budgets, grotto and glow references).
 2. Build `blender/assets/{terrain,rocks,coral,flora,structures}/build.py` (deterministic, with LODs), starting with the opening grotto, shelf and the Gate.
 3. Compose into `public/world-manifest.json` along the camera path from `blender/layout/narrative.py`, check Blender renders from every chapter camera against the Phase 2 storyboards, and export optimised GLBs with `tools/optimize-assets.sh`.
+
+---
+
+## Phase 4 — Blender environment (2026-11-29)  [complete]
+- Procedural, deterministic builds: `blender/assets/{rocks,terrain,life,grotto,gate,fauna}`, shared `blender/lib/{common,world}.py`, layout `blender/layout/{compose,render_world}.py`. Outputs: `public/models/*.glb` (4.8 MB world + 0.63 MB jellyfish, meshopt) and `public/world-manifest.json` (about 1,970 instances, 2,960 emitters).
+- Contents: seabed as 11 full-width LOD rows, rocks/cliffs/basalt columns, coral, glowing flora, grotto set, the Gate, a dense basin reef, other marine life (moon / crown / comb jellies, siphonophores, salps, lanternfish schools, glass squid, pteropods, seabed sponges, crinoids, brittle stars, anemones, urchins, tube worms, cucumbers).
+- Owner decisions applied: one continuous descent (no cuts); other marine life allowed (hero stays largest and brightest); hero about 50% of screen height for the whole descent incl. the finale; darker before the illumination; the illumination comes FROM the jellyfish (lower exposure, stronger jelly glow and light). See `CLAUDE.md` and `docs/VISUAL_ARCHITECTURE.md` addenda.
+- Verification: Blender frames in `docs/renders/phase4/` (6 desktop + portrait). `tools/check_world.py` passes (about 31 draw calls batched, under 1.3 M triangles).
+- Pending polish (not blocking): re-render desktop `world_desktop_p0.03.png` (it still shows hexagonal bokeh from before the fix; `aperture_blades=0` is already in `render_world.py`), the third portrait frame (p 0.97) may still be rendering, and the type-overlay storyboard sheets (`tools/storyboard/overlay.py`) were not regenerated for Phase 4.
+
+## Phase 5 — Three.js scene and rendering (2026-11-29)  [built and verified]
+- `src/` (Vite + TypeScript + three r187): engine, narrative sampler, environment (one `BatchedMesh` per family + material, per-instance LOD), glow field, jellyfish shaders, particles, light shafts, HDR post (restrained bloom, vignette, grain), URL harness. Details in `CLAUDE.md` ("Runtime (Phase 5)").
+- Tests: `tools/capture.py` (all chapters, 3 tiers, portrait: no console errors; 29-38 draw calls; 0.25-1.11 M triangles), `tools/test_scroll.py` (native scroll maps to progress; reverse scrolling returns the identical state), `npm run build` (6.8 MB total, JS 186 KB gzip). Captures in `docs/renders/phase5/`.
+- Calibration against the Blender frames: luminance ratio 0.7-1.15 (arrival deliberately darker). The pulse rings were the dominant mid-chapter light and are now subtle.
+- Known gaps: jellyfish is a static pose (animation, cursor, travelling pulses = Phase 6); portrait opening shaft slightly too bright; glass sponges read as pale vases; real-GPU FPS unmeasured (software renderer here).
+
+### Exact next action
+**Do NOT start Phase 6.** The owner has changes to make first: ask the owner what they are, apply them, re-verify with `tools/capture.py` and `tools/test_scroll.py`, and only start Phase 6 (organic animation and interactions, Sonnet) when the owner approves.
