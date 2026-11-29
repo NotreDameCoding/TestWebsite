@@ -25,7 +25,7 @@ The blockout is **greybox for layout only**. None of its geometry ships, and eve
 - A **warm glowing core and oral arms**. This becomes the jellyfish's single warm accent while cyan stays dominant.
 - *Not adopted:* the rainbow and pink palette and the shallow coral-reef colours. They would break the deep-sea palette and read as a template.
 
-**Owner direction on scale:** the jellyfish fills **about 40–60% of screen height** at the start and for most of the site (§4).
+**Owner direction on the jellyfish:** it is **large on screen**, at about 55–60% perceived height from the opening through Technology (§4). It is **slightly wider** (1.1 m bell, about 2.4:1) and **slightly pinker** (rose core and oral arms, pink speckles, periwinkle rim) than the first stand-in.
 
 ### Design principles for this site
 1. **One luminous subject in a dark, framed world.** The jellyfish is always the brightest, most detailed thing on screen. The world is darker and framed by silhouettes, and is revealed in pools of light.
@@ -48,12 +48,14 @@ The blockout is **greybox for layout only**. None of its geometry ships, and eve
 | `--glow-cyan` | `#7DF9F0` | Primary bioluminescence: jellyfish, pulses, primary CTA |
 | `--glow-seafoam` | `#9CFFC4` | Flora glow (the most common world emitter) |
 | `--glow-violet` | `#9A8CFF` | Rare accent in the trench and basin |
-| `--glow-amber` | `#FFB45E` | Rarest accent: jellyfish core and a few deep specks (≤ 3% of emitters) |
+| `--glow-rose` | `#FF8FB8` | The jellyfish's own accent: core, oral arms, about 25% of its photophores. Not used in the world, so the jellyfish stays unique. |
+| `--jelly-rim` | `#C6E4FF` | Pale periwinkle fresnel rim of the bell |
+| `--glow-amber` | `#FFB45E` | Rarest world accent: a few deep specks (≤ 3% of emitters) |
 | `--shaft` | `#CFF6FF` | Downwelling light shafts (upper chapters only) |
 | `--text` | `#DCEFF2` | Primary text (≥ 12:1 on `--abyss`) |
 | `--text-dim` | `rgba(220,239,242,.70)` | Secondary text (≥ 7:1 on `--abyss`) |
 
-Usage ratio on screen is roughly 85% abyss/midnight/navy, 10% teal-lit geometry, 4% cyan/seafoam glow, and under 1% violet and amber.
+Usage ratio on screen is roughly 85% abyss/midnight/navy, 10% teal-lit geometry, 4% cyan/seafoam glow, and under 1% violet and amber. The rose accent belongs only to the jellyfish.
 
 ### Typography
 | Role | Face | Settings |
@@ -119,19 +121,19 @@ Terrain profile, walls and prop placement are in `blockout.py` (`floor_z`, `wall
 - **Damping** on the WebGL side (`λ ≈ 4`) smooths the camera without touching native scroll.
 - The camera **never goes below the bell looking up into it**, and there are no close-ups of the anatomy.
 
-### Jellyfish framing (owner direction: 40–60% of the screen)
+### Jellyfish framing (owner direction: large on screen, then about 10% larger again)
 The jellyfish is placed in **camera space**: a screen slot plus a distance (`narrative.JELLY_KEYS`). Its own drift and the cursor's influence are added on top at runtime (as damped offsets clamped to ±0.08 NDC), so the framing holds by construction.
 
 | Chapter | Distance | Perceived screen height* | Slot |
 |---|---|---|---|
-| Opening (p 0–0.14) | 5.0–5.3 m | **≈ 50–55%** | right third, high |
-| Descent | 5.5 m | ≈ 50% | right third |
-| Craft | 5.4–5.5 m | ≈ 50% | left third (copy right) |
-| Technology | 5.6–5.8 m | ≈ 48% | right third (copy left) |
-| Arrival in the basin (0.76–0.88) | 6.5 → 7.5 m | ≈ 42 → 36% | centred |
-| Finale (0.97–1) | 8.5 m | ≈ 32% | centred, inside the Gate's opening |
+| Opening (p 0–0.14) | 4.5–4.8 m | **≈ 57–61%** | right third, high |
+| Descent | 5.0 m | ≈ 55% | right third |
+| Craft | 4.9–5.0 m | ≈ 55% | left third (copy right) |
+| Technology | 5.0–5.2 m | ≈ 53–55% | right third (copy left) |
+| Arrival in the basin (0.76–0.88) | 5.9 → 6.8 m | ≈ 47 → 40% | centred |
+| Finale (0.97–1) | 7.7 m | ≈ 36% | centred, inside the Gate's opening |
 
-\*Bell plus the visible bulk of the tentacles. Measured to the tentacle tips the figure is about 10–12 percentage points higher, and the whole organism always stays inside the frame (the bell top is at most NDC 0.61 and the tips at least NDC −0.76). The finale pulls back on purpose so the Gate reveal can land as the environmental climax.
+\*Bell plus the visible bulk of the tentacles. Measured to the tentacle tips the figure is about 10–12 percentage points higher, and the whole organism always stays inside the frame (the bell top is at most NDC 0.65 and the tips at least NDC −0.85). The finale pulls back on purpose so the Gate reveal can land as the environmental climax.
 
 Portrait: centred at NDC (0, 0.40), about 50% of screen height, with the copy below.
 
@@ -184,13 +186,13 @@ Reverse scrolling replays exactly, because state is a function of p. Scroll-trig
 ---
 
 ## 8. Jellyfish design brief for Phase 3
-- Bell diameter 1.0 m, diameter:height about 2.2:1. The bell is broad and flattened, with 14 marginal lobes and a **ruffled skirt**.
-- **Speckled photophores** (60–100) across the bell exterior: 75% cyan, about 20% violet, about 5% amber.
+- Bell diameter **1.1 m** and height about 0.45 m, so diameter:height is **about 2.4:1** (owner: slightly wider than the 2.2:1 start). The bell is broad and flattened, with 14 marginal lobes and a **ruffled skirt**.
+- **Speckled photophores** (60–100) across the bell exterior: about 60% cyan, 25% rose, 15% violet.
 - **Fine marginal fringe** (about 96 short filaments, 0.08–0.2 m). These are cards or a shader at runtime and **don't count** toward the 12–18 tentacles.
 - **16 long tentacles** (1.5–2.0 m) with varied length and curl and slight asymmetry.
-- **4 frilled oral arms** (1.25–1.55 m), ribbon-like and twisted, mostly cyan with a faint warm inner strand.
-- **4 horseshoe gonads** with a faint warm amber-rose glow through the bell. This is the single warm accent. Diffuse arcs, never blobs (an early stand-in with round blobs read as "eyes" and was rejected).
-- Material: translucent with a bright fresnel rim and a transparent centre, an SSS approximation and internal glow dimmed by thickness.
+- **4 frilled oral arms** (1.25–1.55 m), ribbon-like and twisted, **rose-pink** with a cyan outer edge.
+- **4 horseshoe gonads** glowing rose through the bell. Rose is the jellyfish's signature accent. Diffuse arcs, never blobs (an early stand-in with round blobs read as "eyes" and was rejected).
+- Material: translucent with a bright **periwinkle** fresnel rim and a transparent centre, an SSS approximation, and internal rose glow dimmed by thickness.
 - The storyboards use a **stand-in** that only shows the intended silhouette and light. It is not the model.
 
 ---

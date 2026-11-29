@@ -12,7 +12,7 @@ construction, then drift/cursor offsets are added at runtime.
 """
 
 VERTICAL_FOV_DEG = 40.0          # desktop; portrait widens to ~52 (see VISUAL_ARCHITECTURE)
-BELL_DIAMETER_M = 1.0
+BELL_DIAMETER_M = 1.1          # owner: slightly wider than the 2.2:1 start (~2.4:1)
 
 # --- Chapters ---------------------------------------------------------------
 # p_range: share of total scroll. Copy sits in the text slot while the chapter
@@ -58,20 +58,20 @@ CAMERA_KEYS = [
 # the bell. Rules: whole organism (bell + ~2 m of strands) on screen (bell ndc_y 0.15-0.45 at
 # these distances); camera never below the bell looking up into it.
 JELLY_KEYS = [
-    # Owner direction: the jellyfish fills ~50-55% of screen height from the opening through
-    # Technology (whole organism always in frame), then eases back to ~35% for the finale reveal.
-    (0.00, 0.34, 0.36, 5.0),
-    (0.03, 0.34, 0.34, 5.0),
-    (0.14, 0.26, 0.34, 5.3),
-    (0.24, 0.30, 0.32, 5.5),
-    (0.34, -0.10, 0.34, 5.5),
-    (0.43, -0.34, 0.32, 5.4),
-    (0.54, 0.00, 0.34, 5.8),
-    (0.64, 0.30, 0.32, 5.6),
-    (0.76, 0.05, 0.34, 6.5),
-    (0.88, 0.00, 0.34, 7.5),
-    (0.97, 0.00, 0.30, 8.5),
-    (1.00, 0.00, 0.30, 8.5),
+    # Owner direction: large on screen (~55-60% perceived height) from the opening through
+    # Technology (whole organism always in frame), easing back to ~36% for the finale reveal.
+    (0.00, 0.34, 0.38, 4.5),
+    (0.03, 0.34, 0.37, 4.5),
+    (0.14, 0.26, 0.37, 4.8),
+    (0.24, 0.30, 0.35, 5.0),
+    (0.34, -0.10, 0.36, 5.0),
+    (0.43, -0.34, 0.35, 4.9),
+    (0.54, 0.00, 0.36, 5.2),
+    (0.64, 0.30, 0.35, 5.0),
+    (0.76, 0.05, 0.36, 5.9),
+    (0.88, 0.00, 0.36, 6.8),
+    (0.97, 0.00, 0.32, 7.7),
+    (1.00, 0.00, 0.32, 7.7),
 ]
 
 # Portrait (< 0.8 aspect) override: jellyfish centred high, copy in lower third.

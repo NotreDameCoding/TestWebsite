@@ -20,9 +20,9 @@ The full technical plan is in `docs/BLUEPRINT.md`, and the visual plan (tokens, 
 
 ## Non-negotiable creative rules
 - The jellyfish is the **only** marine animal, so no fish, sharks, turtles or anything else. It stays the central subject in every chapter.
-- Jellyfish design: about 65% deep-sea and 35% moon jelly. Bell diameter:height about 2.2:1, 12–16 marginal lobes, 4 gonads, radial and ring canals, manubrium, 4 frilled oral arms (1.2–1.6× bell diameter), 12–18 tapered tentacles (1.5–2× bell diameter).
+- Jellyfish design: about 65% deep-sea and 35% moon jelly. Bell **1.1 m** wide, diameter:height **about 2.4:1** (owner: slightly wider), **rose accent** (core, oral arms, some photophores) on a cyan/periwinkle body, 12–16 marginal lobes, 4 gonads, radial and ring canals, manubrium, 4 frilled oral arms (1.2–1.6× bell diameter), 12–18 tapered tentacles (1.5–2× bell diameter).
 - **No anatomy close-ups**, no underside or inside inspection shots, no zoom into internals. The whole organism always stays in frame.
-- **Jellyfish scale (owner direction):** it fills **about 40–60% of screen height** from the opening through Technology (about 5–5.8 m from the camera), then eases to about 32% for the finale. The source of truth is `blender/layout/narrative.py` `JELLY_KEYS`.
+- **Jellyfish scale (owner direction):** it is **large on screen**, about 55–60% perceived height from the opening through Technology (4.5–5.2 m from the camera), then eases to about 36% for the finale. The source of truth is `blender/layout/narrative.py` `JELLY_KEYS`.
 - **Owner references** (described in `docs/VISUAL_ARCHITECTURE.md` §1; images are local only in `.build/refs/` because they are third-party): heavy influence from the grotto background (dark framing silhouettes, light shafts, V-canyon, speckled bioluminescence, marine snow, rare amber specks). Light influence from the jellyfish reference (ruffled bell, speckled photophores, fine fringe, warm core). Not its rainbow palette.
 - Palette: deep navy, midnight blue, muted teal, cyan, with sparse, intentional bioluminescent accents. Lighting creates hierarchy, and brightness is never uniform.
 - No excessive bloom, no visual noise, no generic templates or stock imagery, no primitives standing in for real geometry, no obvious procedural repetition.

@@ -355,7 +355,7 @@ def build_jelly():
     # translucent bell: transparent centre, brighter fresnel rim
     m = bpy.data.materials.new("GB_jelly_bell"); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
     o = nt.nodes.new("ShaderNodeOutputMaterial"); tr = nt.nodes.new("ShaderNodeBsdfTransparent")
-    em = nt.nodes.new("ShaderNodeEmission"); em.inputs[0].default_value = hexcol("#8FF7F2"); em.inputs[1].default_value = 1.6
+    em = nt.nodes.new("ShaderNodeEmission"); em.inputs[0].default_value = hexcol("#C6E4FF"); em.inputs[1].default_value = 1.6
     lw = nt.nodes.new("ShaderNodeLayerWeight"); lw.inputs[0].default_value = 0.55
     ramp = nt.nodes.new("ShaderNodeValToRGB"); ramp.color_ramp.elements[0].position = 0.25
     ramp.color_ramp.elements[0].color = (0.12, 0.12, 0.12, 1); ramp.color_ramp.elements[1].color = (0.85, 0.85, 0.85, 1)
@@ -363,8 +363,8 @@ def build_jelly():
     nt.links.new(lw.outputs["Facing"], ramp.inputs[0]); nt.links.new(ramp.outputs[0], mix.inputs[0])
     nt.links.new(tr.outputs[0], mix.inputs[1]); nt.links.new(em.outputs[0], mix.inputs[2]); nt.links.new(mix.outputs[0], o.inputs[0])
     strand_m = mat_emit("GB_jelly_strand", "#7DF9F0", 0.9)
-    warm_m = mat_emit("GB_jelly_warm", "#FFB08A", 0.9)
-    speck_ms = [mat_emit("GB_speck_c", "#BFFFFA", 9.0), mat_emit("GB_speck_v", "#B4A8FF", 7.0), mat_emit("GB_speck_a", "#FFC27A", 7.0)]
+    warm_m = mat_emit("GB_jelly_warm", "#FF8FB8", 1.3)
+    speck_ms = [mat_emit("GB_speck_c", "#BFFFFA", 9.0), mat_emit("GB_speck_v", "#B4A8FF", 7.0), mat_emit("GB_speck_p", "#FFA6CF", 8.0)]
 
     bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=96, v_segments=24, radius=0.5)
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < -0.02], context='VERTS')
@@ -372,7 +372,7 @@ def build_jelly():
     for v in bm.verts:
         a = math.atan2(v.co.y, v.co.x); rim = 1 - min(1, max(0, v.co.z) / 0.12)
         v.co.z *= 0.45 / 0.5
-        k = 1 + 0.06 * rim * math.cos(a * lobes)
+        k = (1 + 0.06 * rim * math.cos(a * lobes)) * 1.1      # owner: slightly wider bell (1.1 m)
         v.co.x *= k; v.co.y *= k
         v.co.z += rim * (0.035 * math.sin(a * lobes * 2 + 0.7) - 0.03)   # ruffled skirt
     me = bpy.data.meshes.new("GB_jelly_bell"); bm.to_mesh(me); bm.free()
@@ -382,8 +382,8 @@ def build_jelly():
     # speckled photophores on the bell surface (mostly cyan, some violet, rare amber)
     for i in range(70):
         a = jr.uniform(0, 6.283); t = jr.uniform(0.15, 1.0)
-        r = 0.5 * math.sin(t * math.pi / 2); z = 0.45 * math.cos(t * math.pi / 2)
-        mm = speck_ms[0] if jr.random() < 0.75 else (speck_ms[1] if jr.random() < 0.8 else speck_ms[2])
+        r = 0.55 * math.sin(t * math.pi / 2); z = 0.45 * math.cos(t * math.pi / 2)
+        q = jr.random(); mm = speck_ms[0] if q < 0.6 else (speck_ms[2] if q < 0.85 else speck_ms[1])
         sp = sphere("GB_jelly_speck", (r * math.cos(a) * 1.01, r * math.sin(a) * 1.01, z + 0.005), jr.uniform(0.006, 0.012), mm)
         sp.parent = root
     # warm core (gonads/manubrium glow seen through the bell)
@@ -392,7 +392,7 @@ def build_jelly():
         cu = bpy.data.curves.new("GB_jelly_gonad", 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = 0.014
         sp = cu.splines.new('POLY'); sp.points.add(9)
         for k in range(10):
-            a = a0 + k / 9 * 1.15; rr = 0.17 + 0.03 * math.sin(k / 9 * math.pi)
+            a = a0 + k / 9 * 1.15; rr = 0.19 + 0.03 * math.sin(k / 9 * math.pi)
             sp.points[k].co = (rr * math.cos(a), rr * math.sin(a), 0.12, 1)
         ob = bpy.data.objects.new("GB_jelly_gonad", cu); ob.data.materials.append(warm_m); ob.parent = root; link(ob)
 
@@ -408,16 +408,16 @@ def build_jelly():
         ob = bpy.data.objects.new(name, cu); ob.data.materials.append(mat); ob.parent = root; link(ob)
     for i in range(16):   # long marginal tentacles: varied length + curl, slight asymmetry
         a = i / 16 * 6.283 + jr.uniform(-0.08, 0.08)
-        strand("GB_tentacle", a, 0.5, -0.03, jr.uniform(1.5, 2.0), 0.005, strand_m, jr.uniform(0.15, 0.45), jr.uniform(0, 6))
+        strand("GB_tentacle", a, 0.55, -0.03, jr.uniform(1.5, 2.0), 0.005, strand_m, jr.uniform(0.15, 0.45), jr.uniform(0, 6))
     fringe_m = mat_emit("GB_jelly_fringe", "#7DF9F0", 0.35)
     for i in range(96):   # fine marginal fringe (shader/cards at runtime, not counted as tentacles)
         a = i / 96 * 6.283
-        strand("GB_fringe", a, 0.51, -0.03, jr.uniform(0.08, 0.2), 0.0012, fringe_m, 0.03, jr.uniform(0, 6), 0.6, 5)
+        strand("GB_fringe", a, 0.56, -0.03, jr.uniform(0.08, 0.2), 0.0012, fringe_m, 0.03, jr.uniform(0, 6), 0.6, 5)
     for i in range(4):    # frilled oral arms: thicker ribbons, warm-tinted, gentle spiral
         a = i / 4 * 6.283 + 0.78
         for f in range(3):  # three twisted strands read as a frilled ribbon at viewing distance
             strand("GB_oral_arm", a + f * 0.12, 0.07 + f * 0.015, 0.02, jr.uniform(1.25, 1.55), 0.022 - f * 0.005,
-                   warm_m if f == 2 else strand_m, 0.22, jr.uniform(0, 6), 0.7)
+                   warm_m if f != 0 else strand_m, 0.22, jr.uniform(0, 6), 0.7)
     light = bpy.data.lights.new("GB_jelly_light", 'POINT'); light.energy = 45; light.color = hexcol("#7DF9F0")[:3]
     light.shadow_soft_size = 0.5
     lo = bpy.data.objects.new("GB_jelly_light", light); lo.parent = root; lo.location = (0, 0, 0.1); link(lo)
