@@ -1,0 +1,67 @@
+# CLAUDE.md — The Bioluminescent Abyss
+
+An immersive 3D underwater portfolio site. An original, Blender-modelled bioluminescent jellyfish anchors a continuous scroll-driven descent through a Blender-built ecosystem, rendered in Three.js and choreographed with GSAP ScrollTrigger.
+
+The full technical plan is in `docs/BLUEPRINT.md`. Phase status and the next action are in `PROJECT_PROGRESS.md`.
+
+## Start of every session / phase (mandatory)
+1. Read this file, then `PROJECT_PROGRESS.md`, then the relevant parts of `docs/BLUEPRINT.md` (and `docs/VISUAL_ARCHITECTURE.md` once it exists).
+2. Inspect the actual repo state and verify the previous phase's deliverables before building on them.
+3. Restore the tooling if this is a fresh container (it is ephemeral):
+   ```bash
+   apt-get update && apt-get install -y blender python3-numpy libegl1 libgl1-mesa-dri libegl-mesa0
+   pip install playwright==1.63.0   # then run with PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers
+   ```
+4. Work only on the current approved phase. Do not start the next phase without the user's approval.
+5. End the phase by updating `PROJECT_PROGRESS.md`, then commit and push.
+
+## Phase / model allocation
+1 Audit and blueprint (Opus) · 2 Visual architecture (Opus) · 3 Jellyfish (Sonnet) · 4 Environment (Sonnet) · 5 Three.js scene (Sonnet) · 6 Animation and interaction (Sonnet) · 7 Scroll narrative and UI (Sonnet) · 8 Integration and refinement (Opus) · 9 Optimisation, accessibility and testing (Opus).
+
+## Non-negotiable creative rules
+- The jellyfish is the **only** marine animal, so no fish, sharks, turtles or anything else. It stays the central subject in every chapter.
+- Jellyfish design: about 65% deep-sea and 35% moon jelly. Bell diameter:height about 2.2:1, 12–16 marginal lobes, 4 gonads, radial and ring canals, manubrium, 4 frilled oral arms (1.2–1.6× bell diameter), 12–18 tapered tentacles (1.5–2× bell diameter).
+- **No anatomy close-ups**, no underside or inside inspection shots, no zoom into internals. The camera keeps a viewing distance that shows the whole organism in its environment.
+- Palette: deep navy, midnight blue, muted teal, cyan, with sparse, intentional bioluminescent accents. Lighting creates hierarchy, and brightness is never uniform.
+- No excessive bloom, no visual noise, no generic templates or stock imagery, no primitives standing in for real geometry, no obvious procedural repetition.
+- Required copy (verbatim):
+  - Opening: "Quality you can feel. Websites that move like they're alive."
+  - Middle: "Effects you'll find nowhere else. Not a template. Not a plugin. Built by hand."
+  - Middle: "60 frames a second. Custom shaders. Real 3D objects. Runs in your browser."
+  - Finale: "Got something ambitious in mind? You made it to the bottom. Let's talk." plus a clear contact CTA.
+
+## Architecture decisions (see BLUEPRINT §2 for reasoning)
+- **Vite + TypeScript + vanilla Three.js (WebGL2)**, without React Three Fiber unless the user overrides this. GSAP 3 + ScrollTrigger.
+- **Native scroll only.** Never lock or hijack it. Lenis is optional and only if it proves its worth in Phase 7, wired through `gsap.ticker`. It is never enabled under reduced motion.
+- **One persistent fixed canvas, one render loop (`setAnimationLoop` + `THREE.Timer`), one source of time.** Scene state is a pure function of `(time, scrollProgress, pointer)`, so reverse scrolling and freeze-frames work.
+- **Additive animation blend stack**: jellyfish behaviours (pulse, drift, cursor, scroll) write deltas into shared accumulators and never overwrite each other. Cursor input is damped and proximity- and velocity-based, and the jellyfish **never follows** the cursor.
+- Jellyfish strands are **Verlet chains on the CPU, skinned on the GPU** from a float DataTexture. The bell deforms in the vertex shader from `_RADIAL` / `_LOBE` attributes.
+- Bioluminescence lights surfaces through a shared **glow-field uniform block** (emitters plus pulse rings) patched into materials with `onBeforeCompile`. Real `THREE.Light`s are kept to 1–3.
+- Bloom is selective and restrained. Post-processing ends with one combine pass (tone mapping, vignette, grain).
+- Quality tiers (`?q=low|med|high`) plus an adaptive resolution governor. Mobile keeps the 3D experience at reduced cost.
+- Reduced motion is **tiered** (see `accessible-animation` skill): camera travel becomes chapter cross-dissolves, pulses are softened, glow and fades are kept, and it is live-toggleable. `?reduce=1` forces it.
+
+## Blender conventions
+- Blender 4.0.2, run headless: `blender -b --factory-startup -P blender/assets/<asset>/build.py -- <args>`.
+- **Scripts are the source of truth.** `.blend` files are disposable. Every build is deterministic (fixed seeds) and parameterised.
+- 1 unit = 1 m. Jellyfish bell diameter is about 1.0 m. Apply transforms before export. glTF Y-up.
+- Export with `bpy.ops.export_scene.gltf(..., export_attributes=True)`. Custom attributes are prefixed with `_` (`_STRAND`, `_S`, `_RADIAL`, `_LOBE`, `_SWAY`). **Never enable Draco** (the library is missing in this build). Compression happens in `tools/optimize-assets.mjs` (gltf-transform meshopt + WebP).
+- Raw exports go in `.build/raw/` (gitignored). Optimised outputs go in `public/models/` (committed). Placement goes in `public/world-manifest.json`, produced by `blender/layout/compose.py`.
+- One GLB per asset family with variants and LODs. Never one merged world mesh.
+- Preview renders: EEVEE works headless through software EGL. Cycles is CPU-only and **must set `scene.cycles.use_denoising = False`** (no OIDN). Every asset gets preview renders in `docs/renders/` before it is accepted.
+- `bpy` has numpy only because `python3-numpy` is installed (the glTF exporter needs it).
+
+## Verification rules
+- Judge visuals from **actual renders and browser screenshots**, never from code alone.
+- Runtime supports `?t=<seconds>` (freeze time), `?p=<0..1>` (freeze scroll progress), `?q=`, `?reduce=1` and `?debug` (a `renderer.info` HUD) for deterministic captures. Seed all randomness.
+- Chromium (Playwright, `/opt/pw-browsers`) runs WebGL2 through **SwiftShader**. FPS measured in the container is meaningless. Check budgets (draw calls, triangles, memory, CPU ms), and ask the user for real-hardware FPS.
+- Check for console errors in every capture run. Do not claim something works without testing it.
+
+## Code conventions
+- Small modules in `src/core`, `src/world`, `src/jellyfish`, `src/fx`, `src/narrative`, `src/ui`, `src/shaders`. No monoliths.
+- GLSL in `.glsl` files under `src/shaders/`, as shared chunks (noise, fresnel, glowField, pulses, fog).
+- Dispose GPU resources on teardown. The DOM UI animates only `transform` and `opacity`.
+- Avoid unnecessary dependencies. Justify any new package in `PROJECT_PROGRESS.md`.
+
+## Git
+- Develop on `claude/serene-mayer-xjn1e6`. Commit at stable points, push at the end of each phase, and do not open PRs unless asked.
