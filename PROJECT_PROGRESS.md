@@ -136,6 +136,9 @@ Wait for the owner's approval to begin **Phase 3 (jellyfish modelling, Sonnet)**
 - **Follow the reference photo precisely** for the 3D jellyfish (blueprint is advice only). Done: the look is documented in `CLAUDE.md` and `VISUAL_ARCHITECTURE.md` (Phase 3 addendum).
 - **Tentacles too uniform**, then **too frizzy and random** after my first pass. Final approach: one family (shared current), gentle S-curves, a few soft tip curls, varied length, thickness and colour, fine threads bundled with their parents.
 
+### Owner direction (late in the phase)
+- **Glow too strong in places, tone it down.** Glow weights (`COLOR_0` alpha) on the beads, canals, gonads, photophores and frilled mass are scaled to 0.65, and the preview emission and compositor glow are lower. Phase 5 shaders should start from this baseline and may add glow back only where it earns it.
+
 ### Key decisions
 - Custom attributes survive both Blender's glTF export and meshopt compression. Three.js lowercases them (`_radial`, `_strand`, `_s`, `_lobe`, `_inner`) and calls `COLOR_0` `color`.
 - Blender's export materials are simple (translucent PBR, per-part), and the previews swap in richer node shaders. **The final look is built from the vertex data in Phase 5 shaders**, not from the Blender materials.
