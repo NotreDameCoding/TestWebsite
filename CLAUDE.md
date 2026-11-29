@@ -63,6 +63,7 @@ The full technical plan is in `docs/BLUEPRINT.md`, and the visual plan (tokens, 
 - Rebuild order: assets -> `tools/optimize-assets.sh .build/raw/X.glb public/models/X.glb` -> `compose.py` -> `python3 tools/check_world.py` (budgets) -> `render_world.py`.
 - Node names are `<asset>_<variant>_L<lod>`; terrain rows are `terrain_0_<row>_L<lod>` with world-space vertices. Vertex colour alpha is the glow weight; `_SWAY` is the sway weight on coral and flora.
 - Manifest coordinates are Blender space (Z up). Runtime conversion: position (x, y, z) -> three (x, z, -y); quaternion (x, y, z, w) -> (x, z, -y, w). The LOD rule is in the manifest.
+- **Finale lighting (owner):** the final illumination must come FROM the jellyfish (brighter jelly glow, a strong soft light centred on it with natural falloff, lower overall exposure). The hero must stand out as the brightest thing in the frame; the Gate and world glows are quiet by comparison.
 - **Lighting rule (owner):** darker before the illumination. Key/rim/fill/ambient fall with depth; the final pulse (p 0.90-0.97) is what lights the basin and the Gate.
 - **Draw calls:** use `THREE.BatchedMesh` per family + material in Phase 5 (about 31 draw calls vs about 158 for one InstancedMesh per asset-LOD).
 - **Marine life:** `fauna.glb` (open water) and `benthos.glb` (seabed); manifest instances may carry `f` behaviour (`drift`, `swim`, `school`, `swarm`) and attached emitters (`i`).

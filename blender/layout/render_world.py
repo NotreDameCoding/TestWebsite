@@ -38,8 +38,9 @@ def import_glbs():
             bpy.data.objects.remove(ob)
     return src
 
+JELLY_MATS = {}
 def import_jelly():
-    before = set(bpy.data.objects.keys()); bpy.ops.import_scene.gltf(filepath=os.path.join(ROOT, ".build/raw/jellyfish.glb")); pms = JB.prev_materials()
+    before = set(bpy.data.objects.keys()); bpy.ops.import_scene.gltf(filepath=os.path.join(ROOT, ".build/raw/jellyfish.glb")); pms = JB.prev_materials(); JELLY_MATS.update(pms)
     new = [bpy.data.objects[n] for n in set(bpy.data.objects.keys()) - before]
     for ob in new:
         if ob.type == 'MESH' and ob.material_slots: ob.material_slots[0].material = pms[ob.material_slots[0].material.name.split(".")[0]]
@@ -103,29 +104,36 @@ def main():
     aspect = G.RES[0] / G.RES[1]
     for p in G.P_LIST:
         dw, fog, vis, expo = G.light_at(p); boost = G.ss(0.90, 0.97, p)           # the final illumination: everything before it is genuinely dark
-        sun_d.energy = 3.5 * dw; key_d.energy = 0.12 + 5.0 * dw + 2.6 * boost; rim_d.energy = 0.10 + 1.2 * dw + 0.7 * boost; fill_d.energy = 0.05 + 1.4 * dw + 0.6 * boost; fill2_d.energy = 0.04 + 0.9 * dw + 0.4 * boost
+        sun_d.energy = 3.5 * dw; key_d.energy = 0.12 + 5.0 * dw + 0.5 * boost; rim_d.energy = 0.10 + 1.2 * dw + 0.25 * boost; fill_d.energy = 0.05 + 1.4 * dw + 0.10 * boost; fill2_d.energy = 0.04 + 0.9 * dw + 0.10 * boost
         for sh in G.SHAFTS: sh.hide_render = dw < 0.05
         shaft_m.node_tree.nodes["Math.001"].inputs[1].default_value = 0.28 * dw
-        G.setup_render(fog, vis, expo)
-        sc.world.node_tree.nodes["Background"].inputs[1].default_value = 0.18 + 0.4 * dw + 0.5 * boost                       # low world ambient (noisy); shadowless fills carry the form instead
+        G.setup_render(fog, vis, expo * (1.0 - 0.32 * boost))                      # lower overall exposure for the illumination
+        sc.world.node_tree.nodes["Background"].inputs[1].default_value = 0.18 + 0.4 * dw + 0.05 * boost                       # low world ambient (noisy); shadowless fills carry the form instead
         cy = sc.cycles; cy.sample_clamp_direct = 6.0; cy.sample_clamp_indirect = 1.0; cy.use_light_tree = ('--notree' not in sys.argv); cy.max_bounces = 1; cy.diffuse_bounces = 1; cy.glossy_bounces = 1; cy.adaptive_threshold = 0.02
         nt = sc.node_tree; comp = next(n for n in nt.nodes if n.bl_idname == 'CompositorNodeComposite'); from_sock = comp.inputs[0].links[0].from_socket
         ds = nt.nodes.new("CompositorNodeDespeckle"); ds.threshold = 0.35; ds.threshold_neighbor = 0.35
         nt.links.new(from_sock, ds.inputs[1]); nt.links.new(ds.outputs[0], comp.inputs[0])
         c = G.place_camera(p, aspect); c.data.dof.use_dof = True; c.data.dof.aperture_blades = 0; c.data.dof.aperture_fstop = 2.0; c.data.dof.focus_distance = G.N.jelly_frame_at(p)[2]
         jelly.location = G.jelly_world(p, aspect)
+        jf = 1.0 + 1.7 * boost                                                       # the jellyfish glows much harder during the illumination
+        for mname, mat in JELLY_MATS.items():
+            for n in mat.node_tree.nodes:
+                if n.bl_idname == 'ShaderNodeEmission':
+                    if "base" not in n: n["base"] = n.inputs[1].default_value
+                    n.inputs[1].default_value = n["base"] * jf
+        jl_d.energy = 160 + 9000 * boost; jl_d.shadow_soft_size = 0.8 + 1.4 * boost; jl_d.color = G.hexcol("#C9B4FF" if boost < 0.05 else "#B8C8FF")[:3]
         bpy.context.view_layer.update()
         made = build_instances(src, c); lights = []
         near = sorted(((Vector(e["p"]) - c.location).length, i) for i, e in enumerate(MAN["emitters"]))
         for d, i in ([] if '--no-emit' in sys.argv else [t for t in near if t[0] < 45][:32]):                     # nearest 32, like the runtime glow field
             e = MAN["emitters"][i]; ep = Vector(e["p"])
-            ld = bpy.data.lights.new("e", 'POINT'); ld.energy = e["s"] * 16.0 * (1.0 + 1.8 * boost); ld.color = GLOW[e["c"]][:3]
+            ld = bpy.data.lights.new("e", 'POINT'); ld.energy = e["s"] * 16.0 * (1.0 + 0.3 * boost); ld.color = GLOW[e["c"]][:3]
             ld.shadow_soft_size = max(1.0, e["r"] * 8); ld.use_shadow = ('--shadow' in sys.argv)                   # soft, shadowless glow -> no noisy speckle
             lo = bpy.data.objects.new("e", ld); lo.location = ep; G.link(lo); lights.append(lo)
         pulse = None
         if p >= 0.93:
             gz = [i for i in MAN["instances"] if i["a"] == "gate"][0]["p"][2]
-            pd = bpy.data.lights.new("pulse", 'POINT'); pd.energy = 2.4e4; pd.color = G.hexcol("#A6FFF4")[:3]; pd.shadow_soft_size = 6.0
+            pd = bpy.data.lights.new("pulse", 'POINT'); pd.energy = 4.0e3; pd.color = G.hexcol("#A6FFF4")[:3]; pd.shadow_soft_size = 6.0
             pulse = bpy.data.objects.new("pulse", pd); pulse.location = (0, 142, gz + 8); G.link(pulse)
         sc.render.filepath = os.path.join(G.OUT, f"world_{G.TAG}_p{p:.2f}.png"); bpy.ops.render.render(write_still=True)
         print("RENDERED", p, sc.render.filepath, "instances", len(made), "lights", len(lights))
