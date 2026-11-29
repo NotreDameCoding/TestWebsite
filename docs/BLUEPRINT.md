@@ -10,10 +10,11 @@ Source of truth for the creative brief: the master build prompt (summarised in `
 ### Repository
 | Item | Finding |
 |---|---|
-| Existing content | A small vanilla HTML/CSS/JS game ("Populatle": `index.html`, `style.css`, `script.js`, `data/`, `README.md`). **Not used.** The project starts from a blank slate. These files will be removed when the new app is scaffolded (Phase 5), pending confirmation. They remain in git history. |
+| Existing content | An unrelated vanilla JS game, **deleted in Phase 1** at the owner's request (it remains in git history). The project starts from a blank slate. |
+| Owner | **Blake Westin.** The site is a showcase of craft: it shows **no work or project portfolio**. The site itself is the demonstration. Contact is by **email**. |
 | Build tooling | None (no `package.json`, no bundler, no tests, no CI). |
 | Git | Branch `claude/serene-mayer-xjn1e6`. Remote `NotreDameCoding/TestWebsite`. |
-| Skills | 16 project skills in `.claude/skills/`, pinned in `skills-lock.json` (see §7). |
+| Skills | 24 project skills in `.claude/skills/` (16 found at audit, plus 8 added after approval), pinned in `skills-lock.json` (see §7). |
 
 ### Environment and tooling (verified in this session)
 | Tool | Status | Notes |
@@ -29,7 +30,7 @@ Source of truth for the creative brief: the master build prompt (summarised in `
 | Python Playwright (for `webapp-testing`) | ✅ after fix | `pip install playwright==1.63.0`. Run with `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`. |
 | KTX2 (`toktx`) | ❌ not installed | Use WebP textures through gltf-transform by default. Revisit KTX2 in Phase 9 if texture memory becomes a problem. |
 
-**Container persistence.** Blender, numpy, the EGL libraries and Python Playwright were installed into this ephemeral container. A new session will not have them unless the environment's setup script installs them (decision D4).
+**Container persistence.** Blender, numpy, the EGL libraries and Python Playwright were installed into this ephemeral container. The personal "TestWebsite" cloud environment's setup script now installs them for new sessions (D4).
 
 **Profiling limitation.** SwiftShader is a software rasteriser. Frame rates measured here say nothing about real hardware. In-container checks can verify correctness, draw calls, triangle counts, memory and relative cost (`renderer.info`, CPU frame time). **The 60 FPS target can only be confirmed on real GPU hardware** (decision D5).
 
@@ -193,7 +194,7 @@ The world is a **descending corridor**, not a diorama. The camera follows a gent
 | 3 Tech | Basalt pillars and trench walls | "60 frames a second. Custom shaders. Real 3D objects. Runs in your browser." | Sparse, high-contrast pools of light |
 | 4 Abyss floor / Finale | Abyssal plain with a vast, partly hidden formation | "Got something ambitious in mind? You made it to the bottom. Let's talk." + contact CTA | Final pulse lights the whole basin |
 
-Work-section and portfolio content (decision D2) slots between chapters 2 and 4.
+There is **no work or projects section**. The five chapters above are the whole site. Navigation targets are the chapters plus **Contact**, which is a `mailto:` link with a copy-address button as a fallback for visitors without a mail client.
 
 ### Camera rig
 - `CatmullRomCurve3` for the **camera position** and a second curve for the **look target**, both authored in Blender as curve objects. They are exported in the manifest so the world and the path are designed together.
@@ -248,7 +249,7 @@ Milestones: (1) seabed and terrain along the path (slopes, ridges, trenches, ero
 Acceptance: Blender renders from every chapter camera match the storyboards. No obvious primitives or repetition is visible. Every asset passes `check-assets`. Total size is within budget.
 
 ### Phase 5 — Three.js scene and rendering (Sonnet; Opus for shader architecture)
-Deliverables: the Vite + TypeScript app scaffold (replacing the old files), asset loading, environment instancing, materials, fog, glow field, GPU particles, jellyfish render (static pose), post-processing, and the initial camera on its path.
+Deliverables: the Vite + TypeScript app scaffold, asset loading, environment instancing, materials, fog, glow field, GPU particles, jellyfish render (static pose), post-processing, and the initial camera on its path.
 Acceptance: Playwright captures at p = 0, 0.25, 0.5, 0.75 and 1 match the storyboards. No console or WebGL errors. `renderer.info` is within the draw-call and triangle budget. Quality tiers are switchable with `?q=`. Bloom is restrained (verified side by side with bloom off).
 
 ### Phase 6 — Organic animation and interaction (Sonnet; Opus if blending gets unstable)
@@ -264,7 +265,7 @@ Deliverables: a full critique pass with screenshot and frame-sequence review of 
 Acceptance: a documented before/after set for every change. No new features without a documented reason. The jellyfish is the clear subject in every chapter capture.
 
 ### Phase 9 — Optimisation, accessibility and final testing (Opus)
-Deliverables: performance pass (profiling, LOD and instancing tuning, texture compression, adaptive governor tuning), reduced-motion path, accessibility audit, mobile pass, cross-browser checks, production build and deploy configuration.
+Deliverables: performance pass (profiling, LOD and instancing tuning, texture compression, adaptive governor tuning), reduced-motion path, accessibility audit, mobile pass, cross-browser checks, production build, and **GitHub Pages deployment through a GitHub Actions workflow** (Vite `base` set to the repository path).
 Acceptance: the Phase 9 checklist in the prompt passes with evidence: desktop and mobile emulation captures, forward and reverse scroll, cursor, blend toggles, load and error states, reduced-motion captures in both modes, keyboard path, contrast ratios, zero console errors, and budgets met. Real-hardware FPS is confirmed by you (see D5).
 
 ---
@@ -290,17 +291,20 @@ Acceptance: the Phase 9 checklist in the prompt passes with evidence: desktop an
 | `ascii-animation`, `lottie-animation` | — | Not relevant |
 | `anthropic-skills:gsap-scrolltrigger`, `modern-web-design`, `web-design-guidelines`, `ui-ux-pro-max` (built-in) | 2, 8, 9 | Secondary references: design review and Web Interface Guidelines audit in Phases 8–9 |
 
-### Missing skills (verified sources; not installed, awaiting approval)
-Listed with `npx skills add <repo> --list`. These repos are the cited sources of the installed skills.
+### Skills added in Phase 1 (installed after approval)
+Sources were verified with `npx skills add <repo> --list`.
 
-From **CloudAI-X/threejs-skills** (the cited source of `threejs-skills`):
-```
-npx skills add CloudAI-X/threejs-skills --skill threejs-shaders --skill threejs-postprocessing --skill threejs-materials --skill threejs-performance --skill threejs-asset-pipeline --agent claude-code
-```
-From **greensock/gsap-skills** (the source of `gsap-scrolltrigger`, which references these):
-```
-npx skills add greensock/gsap-skills --skill gsap-core --skill gsap-timeline --skill gsap-performance --agent claude-code
-```
+| Skill | Source | Used in | How |
+|---|---|---|---|
+| `threejs-shaders` | CloudAI-X/threejs-skills | 5–6 | Extending built-in materials (`onBeforeCompile`), instanced attributes, vertex displacement |
+| `threejs-postprocessing` | CloudAI-X/threejs-skills | 5, 8 | Composer chain, selective bloom, final combine pass |
+| `threejs-materials` | CloudAI-X/threejs-skills | 5 | PBR and transparency settings, blending modes |
+| `threejs-performance` | CloudAI-X/threejs-skills | 5, 9 | `renderer.info`, draw-call reduction, instancing, LOD, fill rate |
+| `threejs-asset-pipeline` | CloudAI-X/threejs-skills | 3–5 | gltf-transform inspect, validate and optimise; meshopt and WebP; loader setup |
+| `gsap-core` | greensock/gsap-skills | 7 | Tweens, easing, `gsap.matchMedia()` for reduced motion |
+| `gsap-timeline` | greensock/gsap-skills | 7 | Chapter master timeline, labels, position parameter |
+| `gsap-performance` | greensock/gsap-skills | 7, 9 | Transform-only DOM motion, batching |
+
 **Blender**: no Blender skill was found in the skills registry (`npx skills find blender` returned nothing) or in these source repos. I will not invent one. Blender work uses the `bpy` API directly, with the conventions in `CLAUDE.md`.
 
 ---
@@ -310,7 +314,7 @@ npx skills add greensock/gsap-skills --skill gsap-core --skill gsap-timeline --s
 | # | Risk | Impact | Mitigation |
 |---|---|---|---|
 | R1 | **No GPU in the container.** SwiftShader FPS is meaningless, and heavy scenes render slowly when captured. | Cannot prove 60 FPS here. Captures are slow. | Budget-driven development (`renderer.info`, triangles, draw calls), CPU-side timing, small capture resolutions. Real-hardware check by you (D5). |
-| R2 | Environment is ephemeral. Blender, numpy, EGL and Python Playwright disappear in a new session. | Phase 3+ sessions start broken. | Add an environment setup script (D4), or re-run the install line in `CLAUDE.md` at the start of each phase. |
+| R2 | Environment is ephemeral. Blender, numpy, EGL and Python Playwright disappear in a new session. | Phase 3+ sessions start broken. | Personal cloud environment **"TestWebsite"** created with a setup script that installs them (unproven until a fresh session starts on it). Fallback: the install line in `CLAUDE.md`. |
 | R3 | Blender 4.0.2 (apt) lacks Draco and OIDN, and is older than current releases. | Missing compression and noisy Cycles previews. | gltf-transform meshopt; EEVEE previews; Cycles with more samples or no denoise. Nothing in the plan requires newer Blender features. |
 | R4 | Translucent jellyfish sorting and overdraw | Visual artifacts and fill-rate cost | Two-pass back/front, `depthWrite` off, limited layering, half-resolution bloom, test at high DPR |
 | R5 | Strand simulation stability (Verlet) under cursor impulses and tab stalls | Explosions or jitter | Fixed timestep with clamped accumulator, constraint iterations, impulse caps, damping |
@@ -320,16 +324,18 @@ npx skills add greensock/gsap-skills --skill gsap-core --skill gsap-timeline --s
 | R9 | Text legibility over a moving 3D scene | Accessibility failures | Composition slots reserved for copy in Phase 2, subtle local scrim gradients, contrast checks in Phase 9 |
 | R10 | Asset weight hurting first load | Slow first paint | Staged loading: the opening chapter's assets first, the rest streamed. Meshopt and WebP. Accessible loading state. |
 
-External dependencies: npm packages (three, gsap, vite, typescript, @gltf-transform/*, meshoptimizer), web fonts (chosen in Phase 2, self-hosted), hosting target (D3).
+External dependencies: npm packages (three, gsap, vite, typescript, @gltf-transform/*, meshoptimizer), web fonts (chosen in Phase 2, self-hosted), GitHub Pages.
 
 ---
 
-## 9. Decisions needed from you
+## 9. Decisions (resolved after Phase 1 review)
 
-- **D1 — Remove the old game files.** Delete `index.html`, `style.css`, `script.js`, `data/` and the old `README.md` when the app is scaffolded (Phase 5)? They stay in git history.
-- **D2 — Portfolio content.** The brief asks for "navigation to relevant portfolio sections" and a contact CTA. I need: the studio or person name, which work or projects to show (or whether the site *is* the demo), and the contact method (email address, form service, or booking link).
-- **D3 — Hosting.** GitHub Pages (needs a build-and-deploy workflow) or another host (Netlify, Vercel, Cloudflare Pages)?
-- **D4 — Environment setup script.** May I add a setup script to this cloud environment that installs `blender python3-numpy libegl1 libgl1-mesa-dri libegl-mesa0` and Python Playwright, so later phases start ready? (This needs your approval in a prompt.)
-- **D5 — Real-hardware performance checks.** Will you run the dev or preview build on your machine at the end of Phases 5, 6 and 9 and report FPS? Alternatively, you can attach your computer to a session.
-- **D6 — Extra skills.** Install the missing skills listed in §7?
-- **D7 — Stack confirmation.** Vanilla Three.js + TypeScript + Vite, without React Three Fiber (reasoning in §2).
+| # | Decision | Outcome |
+|---|---|---|
+| D1 | Old game files | **Deleted** in Phase 1. |
+| D2 | Content | Owner **Blake Westin**. **No work or projects section.** Contact is **by email** (`mailto:` plus a copy-address button). **The address to publish is still needed** before Phase 7. |
+| D3 | Hosting | **GitHub Pages**, deployed by a GitHub Actions workflow (Phase 9). The repo is already on GitHub, it costs nothing, and it serves static Vite output over HTTPS with compression. The owner must set Settings → Pages → Source to "GitHub Actions", and the site deploys from the default branch. |
+| D4 | Environment setup | **Done.** Personal environment "TestWebsite" with a setup script. |
+| D5 | Real-hardware FPS | **Owner will test** at the end of Phases 5, 6 and 9. |
+| D6 | Extra skills | **Installed** (see §7). |
+| D7 | Stack | **Vanilla Three.js + TypeScript + Vite, without React Three Fiber**: the better fit for a single persistent canvas with imperative, blended animation systems and minimal DOM UI. |

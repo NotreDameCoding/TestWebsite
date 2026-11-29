@@ -17,7 +17,7 @@
 ## Phase 1 — Project audit and technical blueprint (2026-11-29)
 
 ### Completed
-- Audited the repository. It held only an unrelated vanilla JS game (Populatle). Per the user, the project **starts from a blank slate**. The old files are untouched for now and are proposed for removal at scaffold time (decision D1).
+- Audited the repository. It held only an unrelated vanilla JS game (Populatle). Per the user, the project **starts from a blank slate**. With the owner's approval, the old files were **deleted** (`index.html`, `style.css`, `script.js`, `README.md`, `data/`).
 - Discovered and read all relevant installed skills (16 in `.claude/skills/`), including the mandatory `threejs-skills` detailed guide. Mapped each skill to phases.
 - Verified missing-skill sources by listing the actual source repos (`CloudAI-X/threejs-skills`, `greensock/gsap-skills`). No Blender skill exists in the registry or those repos.
 - Inspected Blender 4.0.2: headless scripting, Python 3.12, Geometry Nodes, glTF export, EEVEE and Cycles.
@@ -60,10 +60,16 @@
 
 ### Known limitations
 - No GPU, so real FPS cannot be measured in the container (R1).
-- Tooling installs are lost when the container is recycled (R2). Re-run the install line in `CLAUDE.md`, or approve an environment setup script (D4).
+- Tooling installs are lost when the container is recycled (R2). This is mitigated by the "TestWebsite" environment setup script, which is unproven until a fresh session starts on it. The install line in `CLAUDE.md` is the fallback.
 
-### Open decisions (BLUEPRINT §9)
-D1 remove the old game files · D2 portfolio content and contact method · D3 hosting · D4 environment setup script · D5 real-hardware FPS checks · D6 install the extra skills · D7 confirm the no-R3F stack.
+### Decisions resolved after review (BLUEPRINT §9)
+- D1: old game files **deleted**.
+- D2: owner **Blake Westin**, **no work or projects section**, contact **by email**. The address to publish is **still needed** (ask before Phase 7, and never assume one).
+- D3: **GitHub Pages** via GitHub Actions (Phase 9). The owner must set Pages Source to "GitHub Actions".
+- D4: personal cloud environment **"TestWebsite"** created (same network as Default, `NotreDameCoding/TestWebsite` attached). Its setup script installs blender, python3-numpy, libegl1, libgl1-mesa-dri, libegl-mesa0 and playwright==1.63.0 (pip). Future sessions should start on it.
+- D5: the owner will check real-hardware FPS after Phases 5, 6 and 9.
+- D6: **installed** `threejs-shaders`, `threejs-postprocessing`, `threejs-materials`, `threejs-performance`, `threejs-asset-pipeline` (CloudAI-X/threejs-skills) and `gsap-core`, `gsap-timeline`, `gsap-performance` (greensock/gsap-skills). 24 skills total.
+- D7: **vanilla Three.js + TypeScript + Vite, without R3F.**
 
 ### Exact next action
-Wait for the user's approval and answers to D1–D7. Then start **Phase 2 (Opus)**: read `CLAUDE.md`, this file and `docs/BLUEPRINT.md`, restore tooling, and produce `docs/VISUAL_ARCHITECTURE.md` with design tokens, camera path, zones, jellyfish placement, lighting hierarchy, asset list and budgets, plus greybox storyboard renders from the real camera path.
+Wait for the user's approval to begin Phase 2. Then start **Phase 2 (Opus)**: read `CLAUDE.md`, this file and `docs/BLUEPRINT.md`, restore tooling, and produce `docs/VISUAL_ARCHITECTURE.md` with design tokens, camera path, zones, jellyfish placement, lighting hierarchy, asset list and budgets, plus greybox storyboard renders from the real camera path.

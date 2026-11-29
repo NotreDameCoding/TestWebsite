@@ -1,13 +1,13 @@
 # CLAUDE.md — The Bioluminescent Abyss
 
-An immersive 3D underwater portfolio site. An original, Blender-modelled bioluminescent jellyfish anchors a continuous scroll-driven descent through a Blender-built ecosystem, rendered in Three.js and choreographed with GSAP ScrollTrigger.
+An immersive 3D underwater site for **Blake Westin**. It shows **no work or projects section**: the site itself is the showcase, and the only call to action is contact **by email**. An original, Blender-modelled bioluminescent jellyfish anchors a continuous scroll-driven descent through a Blender-built ecosystem, rendered in Three.js and choreographed with GSAP ScrollTrigger.
 
 The full technical plan is in `docs/BLUEPRINT.md`. Phase status and the next action are in `PROJECT_PROGRESS.md`.
 
 ## Start of every session / phase (mandatory)
 1. Read this file, then `PROJECT_PROGRESS.md`, then the relevant parts of `docs/BLUEPRINT.md` (and `docs/VISUAL_ARCHITECTURE.md` once it exists).
 2. Inspect the actual repo state and verify the previous phase's deliverables before building on them.
-3. Restore the tooling if this is a fresh container (it is ephemeral):
+3. Sessions should run on the personal cloud environment **"TestWebsite"**, whose setup script installs the tooling. If `blender` or Python Playwright is missing, restore them by hand:
    ```bash
    apt-get update && apt-get install -y blender python3-numpy libegl1 libgl1-mesa-dri libegl-mesa0
    pip install playwright==1.63.0   # then run with PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers
@@ -31,7 +31,9 @@ The full technical plan is in `docs/BLUEPRINT.md`. Phase status and the next act
   - Finale: "Got something ambitious in mind? You made it to the bottom. Let's talk." plus a clear contact CTA.
 
 ## Architecture decisions (see BLUEPRINT §2 for reasoning)
-- **Vite + TypeScript + vanilla Three.js (WebGL2)**, without React Three Fiber unless the user overrides this. GSAP 3 + ScrollTrigger.
+- **Vite + TypeScript + vanilla Three.js (WebGL2)**, without React Three Fiber (decided). GSAP 3 + ScrollTrigger.
+- **Hosting: GitHub Pages** through a GitHub Actions workflow (set Vite `base` to the repository path). The owner enables Pages with Source set to "GitHub Actions".
+- Navigation covers the narrative chapters plus Contact. Contact is a `mailto:` link plus a copy-address button. **Never publish an email address the owner has not explicitly given for the site.**
 - **Native scroll only.** Never lock or hijack it. Lenis is optional and only if it proves its worth in Phase 7, wired through `gsap.ticker`. It is never enabled under reduced motion.
 - **One persistent fixed canvas, one render loop (`setAnimationLoop` + `THREE.Timer`), one source of time.** Scene state is a pure function of `(time, scrollProgress, pointer)`, so reverse scrolling and freeze-frames work.
 - **Additive animation blend stack**: jellyfish behaviours (pulse, drift, cursor, scroll) write deltas into shared accumulators and never overwrite each other. Cursor input is damped and proximity- and velocity-based, and the jellyfish **never follows** the cursor.
