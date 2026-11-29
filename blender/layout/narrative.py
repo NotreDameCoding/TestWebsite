@@ -58,8 +58,8 @@ CAMERA_KEYS = [
 # the bell. Rules: whole organism (bell + ~2 m of strands) on screen (bell ndc_y 0.15-0.45 at
 # these distances); camera never below the bell looking up into it.
 JELLY_KEYS = [
-    # Owner direction: large on screen (~55-60% perceived height) from the opening through
-    # Technology (whole organism always in frame), easing back to ~36% for the finale reveal.
+    # Owner direction: large on screen (~50-60% perceived height) for the WHOLE descent, including the arrival and the final
+    # illumination (whole organism always in frame).  The finale sits high (ndc y 0.5) so the tentacle tips clear the bottom copy.
     (0.00, 0.34, 0.38, 4.5),
     (0.03, 0.34, 0.37, 4.5),
     (0.14, 0.26, 0.37, 4.8),
@@ -68,10 +68,10 @@ JELLY_KEYS = [
     (0.43, -0.34, 0.35, 4.9),
     (0.54, 0.00, 0.36, 5.2),
     (0.64, 0.30, 0.35, 5.0),
-    (0.76, 0.05, 0.36, 5.9),
-    (0.88, 0.00, 0.36, 6.8),
-    (0.97, 0.00, 0.42, 7.7),   # raised after storyboard review: tips must clear the finale copy
-    (1.00, 0.00, 0.42, 7.7),
+    (0.76, 0.05, 0.38, 5.0),
+    (0.88, 0.00, 0.42, 5.2),
+    (0.97, 0.00, 0.50, 5.5),
+    (1.00, 0.00, 0.50, 5.5),
 ]
 
 # Portrait (< 0.8 aspect) override: jellyfish centred high, copy in lower third.

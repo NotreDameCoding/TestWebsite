@@ -1,0 +1,284 @@
+{
+ "seed": 9091,
+ "family": "benthos",
+ "assets": {
+  "sponge_a": {
+   "lods": {
+    "0": 7422,
+    "1": 2716,
+    "2": 763
+   }
+  },
+  "sponge_b": {
+   "lods": {
+    "0": 7422,
+    "1": 2716,
+    "2": 763
+   }
+  },
+  "sponge_c": {
+   "lods": {
+    "0": 7422,
+    "1": 2716,
+    "2": 763
+   }
+  },
+  "crinoid_a": {
+   "lods": {
+    "0": 1978,
+    "1": 882,
+    "2": 297
+   }
+  },
+  "crinoid_b": {
+   "lods": {
+    "0": 1978,
+    "1": 882,
+    "2": 297
+   }
+  },
+  "brittle_a": {
+   "lods": {
+    "0": 755,
+    "1": 245,
+    "2": 125
+   }
+  },
+  "brittle_b": {
+   "lods": {
+    "0": 755,
+    "1": 245,
+    "2": 125
+   }
+  },
+  "anemone_a": {
+   "lods": {
+    "0": 1834,
+    "1": 1038,
+    "2": 492
+   }
+  },
+  "anemone_b": {
+   "lods": {
+    "0": 1834,
+    "1": 1038,
+    "2": 492
+   }
+  },
+  "urchin_a": {
+   "lods": {
+    "0": 314,
+    "1": 74,
+    "2": 74
+   }
+  },
+  "tubeworm_a": {
+   "lods": {
+    "0": 2640,
+    "1": 990,
+    "2": 280
+   }
+  },
+  "tubeworm_b": {
+   "lods": {
+    "0": 2640,
+    "1": 990,
+    "2": 280
+   }
+  },
+  "cucumber_a": {
+   "lods": {
+    "0": 369,
+    "1": 125,
+    "2": 65
+   }
+  }
+ },
+ "anchors": {
+  "sponge_a": [
+   {
+    "pos": [
+     0,
+     0,
+     0.9
+    ],
+    "color": "cyan",
+    "radius": 0.1,
+    "strength": 6
+   }
+  ],
+  "sponge_b": [
+   {
+    "pos": [
+     0,
+     0,
+     1.1700000000000002
+    ],
+    "color": "cyan",
+    "radius": 0.1,
+    "strength": 6
+   }
+  ],
+  "sponge_c": [
+   {
+    "pos": [
+     0,
+     0,
+     1.4400000000000002
+    ],
+    "color": "cyan",
+    "radius": 0.1,
+    "strength": 6
+   }
+  ],
+  "crinoid_a": [
+   {
+    "pos": [
+     -0.014,
+     -0.028,
+     0.55
+    ],
+    "color": "orange",
+    "radius": 0.06,
+    "strength": 5
+   }
+  ],
+  "crinoid_b": [
+   {
+    "pos": [
+     -0.014,
+     -0.028,
+     0.55
+    ],
+    "color": "rose",
+    "radius": 0.06,
+    "strength": 5
+   }
+  ],
+  "brittle_a": [
+   {
+    "pos": [
+     0,
+     0,
+     0.04
+    ],
+    "color": "orange",
+    "radius": 0.03,
+    "strength": 2
+   }
+  ],
+  "brittle_b": [
+   {
+    "pos": [
+     0,
+     0,
+     0.04
+    ],
+    "color": "orange",
+    "radius": 0.03,
+    "strength": 2
+   }
+  ],
+  "anemone_a": [
+   {
+    "pos": [
+     0,
+     0,
+     0.34
+    ],
+    "color": "violet",
+    "radius": 0.08,
+    "strength": 6
+   }
+  ],
+  "anemone_b": [
+   {
+    "pos": [
+     0,
+     0,
+     0.34
+    ],
+    "color": "seafoam",
+    "radius": 0.08,
+    "strength": 6
+   }
+  ],
+  "urchin_a": [
+   {
+    "pos": [
+     0,
+     0,
+     0.1
+    ],
+    "color": "violet",
+    "radius": 0.04,
+    "strength": 2
+   }
+  ],
+  "tubeworm_a": [
+   {
+    "pos": [
+     0.187,
+     0.077,
+     0.774
+    ],
+    "color": "rose",
+    "radius": 0.05,
+    "strength": 6
+   },
+   {
+    "pos": [
+     -0.004,
+     0.038,
+     0.386
+    ],
+    "color": "rose",
+    "radius": 0.05,
+    "strength": 6
+   },
+   {
+    "pos": [
+     0.167,
+     0.019,
+     0.677
+    ],
+    "color": "rose",
+    "radius": 0.05,
+    "strength": 6
+   }
+  ],
+  "tubeworm_b": [
+   {
+    "pos": [
+     -0.061,
+     0.068,
+     0.819
+    ],
+    "color": "rose",
+    "radius": 0.05,
+    "strength": 6
+   },
+   {
+    "pos": [
+     -0.002,
+     0.069,
+     0.306
+    ],
+    "color": "rose",
+    "radius": 0.05,
+    "strength": 6
+   },
+   {
+    "pos": [
+     0.141,
+     0.127,
+     0.796
+    ],
+    "color": "rose",
+    "radius": 0.05,
+    "strength": 6
+   }
+  ]
+ },
+ "total_tris": 56836
+}

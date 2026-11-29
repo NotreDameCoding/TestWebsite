@@ -130,8 +130,8 @@ The jellyfish is placed in **camera space**: a screen slot plus a distance (`nar
 | Descent | 5.0 m | ≈ 55% | right third |
 | Craft | 4.9–5.0 m | ≈ 55% | left third (copy right) |
 | Technology | 5.0–5.2 m | ≈ 53–55% | right third (copy left) |
-| Arrival in the basin (0.76–0.88) | 5.9 → 6.8 m | ≈ 47 → 40% | centred |
-| Finale (0.97–1) | 7.7 m | ≈ 36% | centred, inside the Gate's opening |
+| Arrival in the basin (0.76–0.88) | 5.0 → 5.2 m | ≈ 52 → 50% | centred |
+| Finale (0.97–1) | 5.5 m | ≈ 50% | centred and high (ndc y 0.5), inside the Gate's opening; tips clear the bottom copy |
 
 \*Bell plus the visible bulk of the tentacles. Measured to the tentacle tips the figure is about 10–12 percentage points higher, and the whole organism always stays inside the frame (the bell top is at most NDC 0.65 and the tips at least NDC −0.85). The finale pulls back on purpose so the Gate reveal can land as the environmental climax.
 
@@ -305,3 +305,22 @@ Within the Phase 2 desktop budget (≤ 120 draw calls, ≤ 1.5 M triangles). Rea
 2. **Glow lights are shadowless, soft and nearest-32.** Shadowless point lights with a large soft radius light nearby rock and sand without noise.
 3. **Form comes from a side key light**, not from the downwelling light alone: a cool key from the right and front, a violet rim, and faint shadowless fills.
 4. **Terrain needs continuous normals** from the global height function, or chunk edges show up as lines under any nearby light.
+
+### Owner decisions after the first Phase 4 renders
+1. **One continuous descent, no cuts.** The site is a single world. Everything is stacked along the descent path in one manifest, and only the camera, lighting and copy change.
+2. **Darker before the illumination.** The key, rim, fill and ambient light now fall with depth (`key = 0.12 + 5.0*dw`, where `dw` is the downwelling light), so the trench and basin are genuinely dark. The final pulse (p 0.90 to 0.97) raises the key and glow lights, so the illumination is an event and not the baseline.
+3. **Bigger hero jellyfish all the way down.** About 50% of screen height through the arrival and the illumination (see §4). It no longer shrinks at the finale.
+4. **More lively environment, with other marine life.** The original "jellyfish only" rule is replaced: real deep-sea life is allowed, and the hero stays the brightest and largest subject.
+
+### Marine life added in Phase 4
+| Group | Species (all built as GLB, 3 LODs) | Notes |
+|---|---|---|
+| Other jellyfish | moon jelly (2 variants), crown jelly (deep red with a glowing blue ring), comb jelly (2; eight iridescent cilia rows) | Smaller and dimmer than the hero. Bell pulse data `_RADIAL`. |
+| Colonial / drifting | siphonophore (2, 3–5 m, glowing chain), salp chain | `_SWAY` along the chain for the runtime wave. |
+| Swimmers | lanternfish (schools of 70–80, photophore row), glass squid (photophores, trailing tentacles) | Schools and swarms are a single record with a count and radius (`f.m = "school"`); the runtime spawns and animates the copies. |
+| Swarms | pteropods (sea butterflies), krill clouds (particles, no mesh) | Soft glow specks in the basin. |
+| Seabed | glass sponge (3, diamond lattice), crinoid / feather star (2), brittle star (2), anemone (2), urchin, tube-worm cluster (2, red plumes), sea cucumber | About 350 placed on the terrain, concentrated in the trench and basin. |
+
+**Placement rules:** open-water animals are spawned along the whole descent at 7–40 m ahead of the camera and 3.8–24 m to the side. Every candidate is rejected if it comes within 3.4 m of the sight line from the camera to the hero (checked at 101 scroll positions), and nothing hangs inside the grotto roof. Behaviour fields in the manifest (`f`): `drift` velocity, `pulse` period, `swim` speed and wander radius, `school` / `swarm` count and radius. Glow anchors become emitters attached to the instance (`i`), at 0.8× the strength of world emitters.
+
+**Lighting budget:** with all marine life the view-cone estimate stays under 1.3 M triangles. Draw calls are about 31 with one `THREE.BatchedMesh` per family and material, or about 158 with one `InstancedMesh` per asset-LOD. **Phase 5 must use batching** to stay inside the 120 draw-call budget.

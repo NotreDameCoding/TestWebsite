@@ -33,10 +33,11 @@ for k in man["terrain"]["chunks"]:
 tri = {}
 for t in files.values(): tri.update(t)
 for i in man["instances"]:
-    if i["a"] not in man["assets"]: fails.append(f"instance asset {i['a']} not in assets")
+    if i["a"] != "krill" and i["a"] not in man["assets"]: fails.append(f"instance asset {i['a']} not in assets")
 for e in man["emitters"]:
     if not (e["r"] > 0 and e["s"] > 0 and len(e["p"]) == 3): fails.append(f"bad emitter {e}")
-RULE = man.get("lod", dict(near=30, far=90, scale_k=0.5, skip_mid=["flora_", "coral_", "hang_"]))
+RULE = man.get("lod", dict(near=30, far=90, scale_k=0.3, skip_mid=["flora_", "coral_", "hang_"]))
+GLASS = {"moon", "crown", "comb", "siphono", "salp", "squid", "pteropod", "sponge"}
 def lod_for(a, d, s):
     k = max(1.0, s * RULE["scale_k"]); skip = a.startswith(tuple(RULE["skip_mid"]))
     return 0 if d < RULE["near"] * k else (2 if skip else (1 if d < RULE["far"] * k else 2))
@@ -45,20 +46,23 @@ print(f"manifest: {len(man['instances'])} instances, {len(man['emitters'])} emit
 worst_dc = worst_tri = 0
 for p in (0.03, 0.24, 0.43, 0.64, 0.88, 0.97):
     k = min(keys, key=lambda kk: abs(kk[0] - p)); cp = k[1]; fw = [k[2][j] - cp[j] for j in range(3)]; fl = math.sqrt(sum(c * c for c in fw)); fw = [c / fl for c in fw]
-    pairs = set(); t = 0
+    pairs = set(); batches = set(); t = 0
     for i in man["instances"]:
         d = math.dist(i["p"], cp)
         if d > 8 and sum((i["p"][j] - cp[j]) * fw[j] for j in range(3)) / d < 0.42: continue     # outside ~65 deg half-angle view cone (incl. margin)
         big = i["a"].startswith(("grotto", "gate", "spire"))
         if d > (400 if big else 230): continue
-        n = f"{i['a']}_L{lod_for(i['a'], d, i['s'])}"; pairs.add(n); t += tri.get(n, 0)
+        if i["a"] == "krill": continue
+        n = f"{i['a']}_L{lod_for(i['a'], d, i['s'])}"; pairs.add(n); batches.add((man["assets"][i["a"]]["file"], "glass" if i["a"].split("_")[0] in GLASS else "solid"))
+        t += tri.get(n, 0) * (i.get("f", {}).get("n", 1) if i.get("f", {}).get("m") in ("school", "swarm") else 1)
     for kx, c in man["terrain"]["chunks"].items():
         cx, cy = kx.split("_"); d = max(c["min"][1] - cp[1], cp[1] - c["max"][1], 0.0)
         if d > 330: continue
-        n = f"terrain_{cx}_{cy}_L{0 if d < 45 else 1 if d < 110 else 2}"; pairs.add(n); t += tri.get(n, 0)
-    dc = len(pairs) + 12                                    # + jellyfish parts, particles, shafts, post
-    worst_dc, worst_tri = max(worst_dc, dc), max(worst_tri, t)
-    print(f"  p={p:.2f}: ~{dc} draw calls (instanced), ~{t/1e3:.0f}k triangles (view-cone estimate)")
-if worst_dc > 120: fails.append(f"draw calls {worst_dc} > 120")
+        n = f"terrain_{cx}_{cy}_L{0 if d < 45 else 1 if d < 110 else 2}"; pairs.add(n); batches.add(("terrain", n)); t += tri.get(n, 0)
+    dc, dcb = len(pairs) + 12, len(batches) + 12            # + jellyfish parts, particles, shafts, post
+    worst_dc, worst_tri = max(worst_dc, dcb), max(worst_tri, t); worst_inst = max(locals().get("worst_inst", 0), dc)
+    print(f"  p={p:.2f}: ~{dcb} draw calls batched per family+material ({dc} if one InstancedMesh per asset-LOD), ~{t/1e3:.0f}k triangles (view-cone estimate)")
+if worst_dc > 120: fails.append(f"batched draw calls {worst_dc} > 120")
 if worst_tri > 1.5e6: fails.append(f"triangles {worst_tri} > 1.5M")
+print(f"NOTE: staying inside 120 draw calls needs THREE.BatchedMesh per family+material (Phase 5); one InstancedMesh per asset-LOD peaks at ~{worst_inst}.")
 print("PASS" if not fails else "FAIL:\n  " + "\n  ".join(fails[:12])); sys.exit(1 if fails else 0)

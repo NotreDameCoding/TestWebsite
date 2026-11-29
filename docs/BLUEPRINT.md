@@ -106,7 +106,7 @@ src/
   - Tentacles and oral arms are driven by **Verlet chains** anchored to the animated bell margin. Bell thrust, drag, water current noise and cursor wake push the chains. Chain nodes go into a float texture each frame, and a vertex shader skins each strand onto its chain (position plus parallel-transport frame).
   - This setup makes cursor proximity, velocity, drift and pulses all interact physically, and it stays cheap: about 20 chains × 24 nodes on the CPU.
 - **Material**: two-pass transparency (back faces, then front faces, `depthWrite` off), fresnel rim, wrap-lighting subsurface approximation, internal emissive structures dimmed by bell thickness, and controlled alpha so no blowout.
-- **Camera rule**: the camera rig places the jellyfish in camera space and enforces its framing. Per the owner, it is **large on screen**, about 55–60% of the viewport height from the opening through Technology, then eases to about 36% for the finale reveal (`narrative.JELLY_KEYS`; see `VISUAL_ARCHITECTURE.md` §4). The whole organism always stays in frame. There are no anatomy close-ups and no underside sequence.
+- **Camera rule**: the camera rig places the jellyfish in camera space and enforces its framing. Per the owner, it is **large on screen** (about 50-60% of the viewport height) for the whole descent, including the finale (`narrative.JELLY_KEYS`; see `VISUAL_ARCHITECTURE.md` §4). The whole organism always stays in frame. There are no anatomy close-ups and no underside sequence.
 
 ---
 

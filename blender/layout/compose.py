@@ -22,9 +22,10 @@ SEED = 8081
 rng = random.Random(SEED)
 ZONES = ["grotto", "twilight-shelf", "shelf-wall", "coral-terrace", "basalt-trench", "abyssal-basin"]
 RAD = {"boulder": 1.0, "cliff_ledge": 1.9, "cliff_block": 1.6, "column": 1.1, "coral_branch": 0.7, "coral_fan": 0.9, "coral_mound": 0.8, "coral_tube": 0.4,
-       "flora_frond": 0.3, "flora_bulb": 0.3, "flora_feather": 0.2, "flora_pod": 0.25, "spire": 0.9}
+       "flora_frond": 0.3, "flora_bulb": 0.3, "flora_feather": 0.2, "flora_pod": 0.25, "spire": 0.9,
+       "sponge": 0.35, "crinoid": 0.3, "brittle": 0.2, "anemone": 0.2, "urchin": 0.15, "tubeworm": 0.25, "cucumber": 0.2}
 ANCHORS = {}
-for fam in ("coral", "flora"):
+for fam in ("coral", "flora", "fauna", "benthos"):
     p = os.path.join(HERE, f"../../.build/raw/{fam}.meta.json")
     if os.path.exists(p): ANCHORS.update(json.load(open(p))["anchors"])
 
@@ -169,6 +170,23 @@ def compose():
              add(pick("flora_bulb", 3), x, y, scale=rng.uniform(1.0, 1.8), zone=5) if t < 0.75 else \
              add(pick("flora_feather", 2), x, y, scale=rng.uniform(1.0, 1.8), zone=5) if t < 0.88 else add(pick("coral_tube", 3), x, y, scale=rng.uniform(1.0, 1.8), zone=5)
         n += 1 if ok else 0
+    # ---- the living reef of the basin: dense, varied gardens along the approach and around the Gate (lit by the final pulse)
+    def garden(cx, cy, n, spread, big=1.0):
+        for _ in range(n):
+            x, y = cx + rng.gauss(0, spread), cy + rng.gauss(0, spread * 1.1)
+            if abs(x) < 5.0 or y < 98: continue
+            t = rng.random()
+            if t < 0.42: a, s = coral_any(); s *= big
+            elif t < 0.64: a, s = pick("flora_frond", 4), rng.uniform(1.3, 2.3) * big
+            elif t < 0.80: a, s = pick("flora_bulb", 3), rng.uniform(1.0, 1.9) * big
+            elif t < 0.90: a, s = pick("flora_feather", 2), rng.uniform(1.1, 1.8) * big
+            else: a, s = pick("flora_pod", 2), rng.uniform(1.0, 2.4) * big
+            add(a, x, y, scale=s, zone=5)
+    for _ in range(58):
+        side = rng.choice([-1, 1]); garden(side * rng.uniform(8, 38), rng.uniform(100, 196), rng.randint(9, 20), rng.uniform(2.2, 4.2))
+    for sx in (-1, 1):                                                       # dense reef at the Gate's feet
+        for _ in range(3): garden(sx * rng.uniform(21, 30), 150 + rng.uniform(-9, 9), 26, 4.5, 1.25)
+    for _ in range(10): garden(rng.uniform(-18, 18), rng.uniform(176, 214), 16, 3.8, 1.15)   # beyond the Gate
     gz = terrain_height(0, 150) - 3.5
     INST.append(dict(a="gate", p=[0.0, 150.0, round(gz, 3)], q=[0, 0, 0, 1], s=1.0, z=5))
     for _ in range(14):
@@ -177,25 +195,105 @@ def compose():
     for _ in range(10):
         x, y = rng.uniform(-36, 36), rng.uniform(232, 238); add(pick("spire", 4), x, y, z=terrain_height(x, y) - 1, scale=rng.uniform(9, 14), align=0.0, zone=5, check=False)
 
+# ============================================================ other marine life (owner decision: real deep-sea species, never competing with the hero)
+KEEP = None
+def hero_keepout():
+    """Sample points on the sight line camera -> hero jellyfish (and its body) for every scroll position."""
+    pts = []
+    for i in range(101):
+        p = i / 100; cam, tgt = N.camera_at(p); cam, tgt = Vector(cam), Vector(tgt); f = (tgt - cam).normalized(); r = f.cross(Vector((0, 0, 1))).normalized(); u = r.cross(f)
+        nx, ny, d = N.jelly_frame_at(p); hh = d * math.tan(math.radians(N.VERTICAL_FOV_DEG) / 2); jp = cam + f * d + r * (nx * hh * 16 / 9) + u * (ny * hh)
+        for k in range(9): pts.append(cam + (jp - cam) * (k / 8))
+        pts.append(jp + Vector((0, 0, -1.1)))
+    return pts
+def clear_of_hero(q, r=3.4): return all((q - k).length > r for k in KEEP)
+
+def water_point(p_lo, p_hi, d, lat, v):
+    for _ in range(40):
+        p = rng.uniform(p_lo, p_hi); cam, tgt = N.camera_at(p); cam, tgt = Vector(cam), Vector(tgt); f = (tgt - cam).normalized(); r = f.cross(Vector((0, 0, 1))).normalized()
+        q = cam + f * rng.uniform(*d) + r * (rng.choice([-1, 1]) * rng.uniform(*lat)) + Vector((0, 0, rng.uniform(*v)))
+        floor = terrain_height(q.x, q.y) + 3.0
+        if q.z < floor: q.z = floor + rng.uniform(0, 3)
+        if q.y < 9 and abs(q.x) < 15: q.z = min(q.z, 1.2)                                   # stay under the grotto roof
+        if clear_of_hero(q): return q, ZONES.index(zone_of(q.y))
+    return None, 0
+def zone_of(y): return "grotto" if y < 2 else "twilight-shelf" if y < 14 else "shelf-wall" if y < 24 else "coral-terrace" if y < 54 else "basalt-trench" if y < 92 else "abyssal-basin"
+
+def add_pelagic(a, pos, yaw, s, zone, f):
+    q = Quaternion((0, 0, 1), yaw); idx = len(INST)
+    INST.append(dict(a=a, p=[round(c, 3) for c in pos], q=[round(q.x, 4), round(q.y, 4), round(q.z, 4), round(q.w, 4)], s=round(s, 3), z=zone, f=f))
+    for an in ANCHORS.get(a, []):
+        w = pos + q @ (Vector(an["pos"]) * s); EMIT.append(dict(p=[round(c, 3) for c in w], c=an["color"], r=round(an["radius"] * s, 3), s=round(an["strength"] * 0.8, 1), hz=rng.choice([0.1, 0.2, 0.3, 0.5]), z=zone, i=idx))
+
+def spawn(prefix, nvar, p_lo, p_hi, count, d, lat, v, sc, mode="drift", extra=None):
+    for _ in range(count):
+        q, z = water_point(p_lo, p_hi, d, lat, v)
+        if q is None: continue
+        a = f"{prefix}_{'abcdef'[rng.randrange(nvar)]}" if nvar else prefix
+        f = {"m": mode, "v": [round(rng.uniform(-1, 1) * 0.08, 3), round(rng.uniform(-1, 1) * 0.08, 3), round(rng.uniform(-1, 1) * 0.03, 3)], "ph": round(rng.uniform(0, 6.28), 2)}
+        if prefix in ("moon", "crown", "salp"): f["pulse"] = round(rng.uniform(1.6, 4.4), 2)
+        if prefix == "squid": f.update(m="swim", spd=round(rng.uniform(0.35, 0.7), 2), wander=14)
+        if extra: f.update(extra)
+        add_pelagic(a, q, rng.uniform(0, 6.283), rng.uniform(*sc), z, f)
+
+def benthos_any(zone):
+    t = rng.random()
+    if zone >= 4: tab = [("sponge", 3, 0.30, (0.8, 1.7)), ("tubeworm", 2, 0.15, (0.9, 1.6)), ("crinoid", 2, 0.14, (0.9, 1.6)), ("brittle", 2, 0.15, (1.0, 1.8)), ("anemone", 2, 0.10, (0.9, 1.6)), ("urchin", 1, 0.09, (1.0, 1.8)), ("cucumber", 1, 0.07, (1.0, 1.8))]
+    else: tab = [("anemone", 2, 0.22, (0.9, 1.7)), ("crinoid", 2, 0.20, (0.9, 1.7)), ("brittle", 2, 0.18, (1.0, 1.8)), ("urchin", 1, 0.14, (1.0, 1.8)), ("sponge", 3, 0.14, (0.7, 1.3)), ("cucumber", 1, 0.07, (1.0, 1.8)), ("tubeworm", 2, 0.05, (0.8, 1.4))]
+    acc = 0
+    for pre, nv, w, sc in tab:
+        acc += w
+        if t <= acc: return f"{pre}_{'abcdef'[rng.randrange(nv)]}", rng.uniform(*sc)
+    return "urchin_a", 1.0
+
+def life():
+    global KEEP; KEEP = hero_keepout()
+    # ---- seabed life
+    for zone, n, xr, yr, al in ((1, 14, (-18, 18), (4, 15), 0.5), (2, 46, (-15.5, -8.6), (13, 52), 0.7), (3, 70, (-22, 22), (24, 54), 0.5), (4, 80, (-24, 24), (54, 90), 0.5), (5, 150, (-52, 52), (100, 205), 0.5)):
+        placed = 0; tries = 0
+        while placed < n and tries < n * 12:
+            tries += 1; x, y = rng.uniform(*xr), rng.uniform(*yr)
+            if zone != 2 and corridor(x, y, 4.0): continue
+            a, sc = benthos_any(zone)
+            if add(a, x, y, scale=sc, align=al, zone=zone, check=(zone != 2), sink=0.03): placed += 1
+    # ---- open water: other jellyfish and swimmers, stacked along the whole descent (nothing cuts; each is anchored in the one world)
+    # mid-distance group first: close enough to read as life, still smaller and dimmer than the hero and clear of its sight line
+    spawn("moon", 2, 0.00, 0.14, 3, (7, 15), (3.8, 9), (-1, 4), (1.0, 1.7)); spawn("comb", 2, 0.14, 0.32, 4, (7, 16), (3.8, 10), (-3, 5), (1.3, 2.4)); spawn("moon", 2, 0.14, 0.32, 2, (8, 16), (4, 10), (-3, 5), (1.0, 1.7))
+    spawn("comb", 2, 0.32, 0.54, 4, (7, 16), (3.8, 10), (-3, 5), (1.3, 2.4)); spawn("crown", 1, 0.32, 0.54, 2, (8, 18), (4, 10), (-3, 5), (1.0, 1.7)); spawn("salp", 1, 0.32, 0.54, 2, (8, 18), (4, 10), (-3, 5), (1.0, 1.5))
+    spawn("crown", 1, 0.54, 0.76, 4, (7, 16), (3.8, 10), (-3, 5), (1.0, 1.8)); spawn("comb", 2, 0.54, 0.76, 2, (8, 16), (4, 10), (-3, 5), (1.3, 2.4)); spawn("siphono", 2, 0.54, 0.76, 2, (10, 22), (5, 12), (-2, 6), (0.9, 1.3))
+    spawn("crown", 1, 0.76, 1.0, 5, (7, 18), (3.8, 11), (-3, 6), (1.0, 1.8)); spawn("moon", 2, 0.76, 1.0, 4, (7, 18), (3.8, 11), (-3, 6), (1.0, 1.7)); spawn("comb", 2, 0.76, 1.0, 5, (7, 18), (3.8, 11), (-3, 6), (1.3, 2.4)); spawn("squid", 1, 0.76, 1.0, 2, (10, 24), (5, 12), (-1, 5), (1.2, 2.0))
+    spawn("moon", 2, 0.00, 0.14, 7, (12, 40), (5, 20), (-2, 6), (0.8, 1.6))
+    spawn("comb", 2, 0.14, 0.32, 9, (10, 36), (5, 18), (-6, 8), (1.0, 2.2)); spawn("moon", 2, 0.14, 0.32, 6, (12, 40), (6, 22), (-6, 8), (0.8, 1.6)); spawn("siphono", 2, 0.14, 0.32, 2, (14, 40), (8, 22), (-4, 10), (0.8, 1.3))
+    spawn("comb", 2, 0.32, 0.54, 9, (10, 36), (5, 18), (-6, 8), (1.0, 2.2)); spawn("salp", 1, 0.32, 0.54, 4, (10, 34), (6, 20), (-4, 8), (0.9, 1.4)); spawn("moon", 2, 0.32, 0.54, 4, (12, 40), (6, 22), (-6, 8), (0.8, 1.5))
+    spawn("crown", 1, 0.32, 0.54, 3, (12, 36), (6, 20), (-6, 6), (0.8, 1.4)); spawn("siphono", 2, 0.32, 0.54, 2, (14, 40), (8, 22), (-4, 10), (0.8, 1.3))
+    spawn("crown", 1, 0.54, 0.76, 9, (10, 36), (5, 18), (-6, 8), (0.8, 1.5)); spawn("siphono", 2, 0.54, 0.76, 4, (14, 40), (8, 22), (-4, 10), (0.8, 1.3)); spawn("comb", 2, 0.54, 0.76, 4, (10, 34), (5, 18), (-6, 8), (1.0, 2.2))
+    spawn("squid", 1, 0.54, 0.76, 2, (12, 32), (6, 16), (-2, 8), (1.0, 1.8))
+    for _ in range(3): spawn("fish", 1, 0.54, 0.76, 1, (12, 34), (7, 18), (-2, 8), (1.0, 1.3), "school", dict(n=70, r=2.4, spd=0.9))
+    spawn("crown", 1, 0.76, 1.0, 11, (10, 40), (5, 22), (-6, 10), (0.8, 1.5)); spawn("moon", 2, 0.76, 1.0, 9, (10, 40), (5, 22), (-4, 10), (0.8, 1.6)); spawn("comb", 2, 0.76, 1.0, 11, (10, 40), (5, 22), (-6, 10), (1.0, 2.2))
+    spawn("siphono", 2, 0.76, 1.0, 7, (14, 44), (8, 24), (-4, 12), (0.8, 1.3)); spawn("salp", 1, 0.76, 1.0, 3, (10, 36), (6, 20), (-4, 8), (0.9, 1.4)); spawn("squid", 1, 0.76, 1.0, 4, (12, 36), (6, 18), (-2, 8), (1.0, 1.8))
+    for _ in range(5): spawn("fish", 1, 0.76, 1.0, 1, (12, 38), (7, 20), (-2, 8), (1.0, 1.3), "school", dict(n=80, r=2.6, spd=0.9))
+    for _ in range(8): spawn("pteropod", 1, 0.76, 1.0, 1, (10, 34), (5, 18), (-2, 8), (1.0, 1.0), "swarm", dict(n=90, r=2.6, spd=0.25))
+    for _ in range(10): spawn("krill", 0, 0.54, 1.0, 1, (10, 36), (5, 20), (-3, 9), (1.0, 1.0), "swarm", dict(kind="krill", n=300, r=3.2, spd=0.2))
+
 def lod_info():
     info = {}
-    for fn in ("rocks", "coral", "flora", "grotto", "gate"):
+    for fn in ("rocks", "coral", "flora", "grotto", "gate", "fauna", "benthos"):
         p = os.path.join(HERE, f"../../.build/raw/{fn}.meta.json")
         if os.path.exists(p):
             for k, v in json.load(open(p))["assets"].items(): info[k] = dict(file=f"models/{fn}.glb", lods=v["lods"], radius=RAD.get("cliff_ledge" if k in ("cliff_a", "cliff_b", "cliff_c") else "cliff_block" if k.startswith("cliff") else k.rsplit("_", 1)[0], 1.0))
     return info
 
 if __name__ == "__main__":
-    compose()
+    compose(); life()
     tm = json.load(open(os.path.join(HERE, "../../.build/raw/terrain.meta.json")))
-    used = sorted(set(i["a"] for i in INST))
+    used = sorted(set(i["a"] for i in INST if i["a"] != "krill"))
     out = dict(version=1, units="m", conversion="three = (x, z, -y); quaternion (x,y,z,w) -> (x, z, -y, w)", seed=SEED, zones=ZONES,
                camera=dict(fov=N.VERTICAL_FOV_DEG, keys=[[k[0], list(k[1]), list(k[2])] for k in N.CAMERA_KEYS]),
                terrain=dict(file="models/terrain.glb", chunk=tm["chunk"], x_min=tm["x_min"], y_min=tm["y_min"], nx=tm["nx"], ny=tm["ny"], lod_cells=tm["lod_cells"],
                             chunks={k: dict(min=v["min"], max=v["max"]) for k, v in tm["chunks"].items()}),
-               lod=dict(near=30, far=90, scale_k=0.5, skip_mid=["flora_", "coral_", "hang_"], terrain=dict(near=45, far=110),
+               lod=dict(near=30, far=90, scale_k=0.3, skip_mid=["flora_", "coral_", "hang_", "moon_", "crown_", "comb_", "siphono_", "salp_", "squid_", "fish_", "pteropod_", "sponge_", "crinoid_", "brittle_", "anemone_", "urchin_", "tubeworm_", "cucumber_"], terrain=dict(near=45, far=110),
                         note="instance LOD by camera distance d: L0 if d < near*k, L1 if d < far*k else L2, k = max(1, scale*scale_k); assets with a skip_mid prefix go L0 -> L2"),
                assets={k: v for k, v in lod_info().items() if k in used}, instances=INST, emitters=EMIT)
-    path = arg("--out", "public/world-manifest.json"); write_meta(path, out)
+    path = arg("--out", "public/world-manifest.json"); os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True); json.dump(out, open(path, "w"), separators=(",", ":"))
     cnt = {}; [cnt.__setitem__(i["a"].rsplit("_", 1)[0], cnt.get(i["a"].rsplit("_", 1)[0], 0) + 1) for i in INST]
     print("COMPOSE", len(INST), "instances", len(EMIT), "emitters", os.path.getsize(path) // 1024, "KB", cnt)
