@@ -55,9 +55,8 @@ ORANGE, ROSE, VIOLET, DEEPV, GREEN, CYAN, YELLOW, MAGENTA, TEALG = (hexlin(h) fo
 # ----------------------------------------------------------------------------- mesh builder
 class MB:
     """Raw mesh builder carrying custom float attributes and a glow-tint vertex colour."""
-    def __init__(self, glow=1.0): self.v, self.f, self.col, self.attr, self.glow = [], [], [], {}, glow
+    def __init__(self): self.v, self.f, self.col, self.attr = [], [], [], {}
     def vert(self, co, col=(1, 1, 1, 1), **a):
-        col = (col[0], col[1], col[2], col[3] * self.glow)          # glow weight scale: owner asked for a calmer glow
         i = len(self.v); self.v.append((co[0], co[1], co[2])); self.col.append(col)
         for k, val in a.items(): self.attr.setdefault(k, {})[i] = val
         return i
@@ -208,7 +207,7 @@ def rot_z(v, a): return Vector((v.x * math.cos(a) - v.y * math.sin(a), v.x * mat
 
 # ----------------------------------------------------------------------------- canals, ring, gonads, photophores
 def build_canals():
-    B = MB(0.65)
+    B = MB()
     for k in range(16):                                           # 16 radial canals under the exumbrella
         phi = 2 * math.pi * (k + 0.5) / 16
         idx = range(7, M - 3, 2)
@@ -227,7 +226,7 @@ def ico(B, c, r, col, subdiv=0):
 
 def build_ring_beads():
     """Beaded orange/pink glowing band seen through the lower bell (reference) + a margin bead row."""
-    B = MB(0.65)
+    B = MB()
     for j in range(110):                                          # margin row
         phi = 2 * math.pi * j / 110 + rng.uniform(-0.01, 0.01)
         c = bell_point(M - 3, phi, 0.3)
@@ -241,7 +240,7 @@ def build_ring_beads():
     return B.build("Jelly_RingBeads")
 
 def build_gonads():
-    B = MB(0.65)
+    B = MB()
     for k in range(4):                                            # four horseshoe gonads
         c0 = math.pi / 4 + k * math.pi / 2; span = math.radians(118)
         i = 13; pts = []; rad = []
@@ -254,7 +253,7 @@ def build_gonads():
     return B.build("Jelly_Gonads")
 
 def build_photophores():
-    B = MB(0.65); pal = [(GREEN, .32), (ROSE, .28), (ORANGE, .22), (CYAN, .18)]
+    B = MB(); pal = [(GREEN, .32), (ROSE, .28), (ORANGE, .22), (CYAN, .18)]
     for _ in range(260):
         s_i = int(M * (0.10 + 0.90 * rng.random() ** 0.9)) - 1
         s_i = max(6, min(M - 4, s_i)); phi = rng.uniform(0, 2 * math.pi)
@@ -272,7 +271,7 @@ def build_photophores():
 # ----------------------------------------------------------------------------- manubrium (the glowing frilled mass)
 FRILL_PTS = []
 def build_manubrium():
-    B = MB(0.65)
+    B = MB()
     pts = [Vector((0.012 * math.sin(i), 0, 0.16 - i * 0.012)) for i in range(0, 28)]
     rad = [0.062 + 0.040 * smooth(0, 1, i / 27) + 0.008 * math.sin(i * 1.3) for i in range(28)]
     tube(B, pts, rad, 12, lambda i, u: {}, lambda i, u: (lerp3(VIOLET, ROSE, u)[:3] + (0.10 + 0.25 * u,)), cap=False)
@@ -528,7 +527,7 @@ def prev_materials():
         m3 = nt.nodes.new("ShaderNodeMath"); nt.links.new(m.outputs[0], m3.inputs[0]); nt.links.new(m2.outputs[0], m3.inputs[1])
         m4 = nt.nodes.new("ShaderNodeMath"); m4.operation = 'MULTIPLY_ADD'; nt.links.new(inn.outputs["Fac"], m4.inputs[0]); m4.inputs[1].default_value = 0.06
         nt.links.new(m3.outputs[0], m4.inputs[2])
-        return emit_mix(nt, pale.outputs[2], 0.5, m4.outputs[0])
+        return emit_mix(nt, pale.outputs[2], 0.6, m4.outputs[0])
     def glow(strength, fac):
         def f(nt):
             c = attr(nt, "Col"); return emit_mix(nt, c.outputs["Color"], strength, fac)
@@ -539,9 +538,9 @@ def prev_materials():
             nt.links.new(c.outputs["Alpha"], fac.inputs[0]); fac.inputs[1].default_value = 0.6; fac.inputs[2].default_value = base_fac
             return emit_mix(nt, c.outputs["Color"], strength, fac.outputs[0])
         return f
-    return dict(JellyBell=node_mat("pv_bell", bell), JellyGlow=node_mat("pv_glow", glow(0.75, 0.9)),
-                JellyManubrium=node_mat("pv_manu", sheet(1.05, 0.28)), JellyArms=node_mat("pv_arms", sheet(1.1, 0.20)), JellyStrands=node_mat("pv_strands", sheet(1.2, 0.55)),
-                JellyPhotophores=node_mat("pv_photo", glow(1.35, 0.95)))
+    return dict(JellyBell=node_mat("pv_bell", bell), JellyGlow=node_mat("pv_glow", glow(1.15, 0.95)),
+                JellyManubrium=node_mat("pv_manu", sheet(1.5, 0.30)), JellyArms=node_mat("pv_arms", sheet(1.1, 0.20)), JellyStrands=node_mat("pv_strands", sheet(1.2, 0.55)),
+                JellyPhotophores=node_mat("pv_photo", glow(2.4, 1.0)))
 
 def world_and_render(samples, res):
     sc = bpy.context.scene
@@ -556,7 +555,7 @@ def world_and_render(samples, res):
     ramp.color_ramp.elements[0].color = hexlin("#040B18"); ramp.color_ramp.elements[1].color = hexlin("#10426F"); bg.inputs[1].default_value = 0.9
     sc.use_nodes = True; ct = sc.node_tree; ct.nodes.clear()
     rl = ct.nodes.new("CompositorNodeRLayers"); gl = ct.nodes.new("CompositorNodeGlare"); gl.glare_type = 'FOG_GLOW'
-    gl.threshold = 0.85; gl.mix = -0.74; gl.size = 6; co = ct.nodes.new("CompositorNodeComposite")
+    gl.threshold = 0.8; gl.mix = -0.62; gl.size = 7; co = ct.nodes.new("CompositorNodeComposite")
     ct.links.new(rl.outputs["Image"], gl.inputs[0]); ct.links.new(gl.outputs[0], co.inputs[0])
 
 def render_view(name, outdir, yaw_deg, elev_deg, dist, centre_z, fov=40.0, aspect_res=None):

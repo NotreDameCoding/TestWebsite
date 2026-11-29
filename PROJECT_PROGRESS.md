@@ -137,7 +137,7 @@ Wait for the owner's approval to begin **Phase 3 (jellyfish modelling, Sonnet)**
 - **Tentacles too uniform**, then **too frizzy and random** after my first pass. Final approach: one family (shared current), gentle S-curves, a few soft tip curls, varied length, thickness and colour, fine threads bundled with their parents.
 
 ### Owner direction (late in the phase)
-- **Glow too strong in places, tone it down.** Glow weights (`COLOR_0` alpha) on the beads, canals, gonads, photophores and frilled mass are scaled to 0.65, and the preview emission and compositor glow are lower. Phase 5 shaders should start from this baseline and may add glow back only where it earns it.
+- Glow was briefly toned down, then **restored**: the owner's phone had a filter that exaggerated the glow, and the original glow level is what they want. Do not reduce it. (The original level is the one in `public/models/jellyfish.glb`.)
 
 ### Key decisions
 - Custom attributes survive both Blender's glTF export and meshopt compression. Three.js lowercases them (`_radial`, `_strand`, `_s`, `_lobe`, `_inner`) and calls `COLOR_0` `color`.
