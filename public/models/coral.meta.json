@@ -1,0 +1,456 @@
+{
+ "seed": 5051,
+ "family": "coral",
+ "assets": {
+  "coral_branch_a": {
+   "lods": {
+    "0": 5976,
+    "1": 2548,
+    "2": 375
+   }
+  },
+  "coral_branch_b": {
+   "lods": {
+    "0": 5052,
+    "1": 1820,
+    "2": 390
+   }
+  },
+  "coral_branch_c": {
+   "lods": {
+    "0": 4380,
+    "1": 1820,
+    "2": 303
+   }
+  },
+  "coral_branch_d": {
+   "lods": {
+    "0": 5286,
+    "1": 2272,
+    "2": 402
+   }
+  },
+  "coral_fan_a": {
+   "lods": {
+    "0": 1747,
+    "1": 622,
+    "2": 334
+   }
+  },
+  "coral_fan_b": {
+   "lods": {
+    "0": 1747,
+    "1": 622,
+    "2": 310
+   }
+  },
+  "coral_fan_c": {
+   "lods": {
+    "0": 1747,
+    "1": 646,
+    "2": 310
+   }
+  },
+  "coral_mound_a": {
+   "lods": {
+    "0": 5120,
+    "1": 1280,
+    "2": 320
+   }
+  },
+  "coral_mound_b": {
+   "lods": {
+    "0": 5120,
+    "1": 1280,
+    "2": 320
+   }
+  },
+  "coral_mound_c": {
+   "lods": {
+    "0": 5120,
+    "1": 1280,
+    "2": 320
+   }
+  },
+  "coral_tube_a": {
+   "lods": {
+    "0": 1040,
+    "1": 324,
+    "2": 84
+   }
+  },
+  "coral_tube_b": {
+   "lods": {
+    "0": 1040,
+    "1": 324,
+    "2": 84
+   }
+  },
+  "coral_tube_c": {
+   "lods": {
+    "0": 1040,
+    "1": 324,
+    "2": 84
+   }
+  }
+ },
+ "anchors": {
+  "coral_branch_a": [
+   {
+    "pos": [
+     -0.042,
+     0.796,
+     1.783
+    ],
+    "color": "cyan",
+    "radius": 0.12,
+    "strength": 24
+   },
+   {
+    "pos": [
+     -0.045,
+     0.83,
+     1.774
+    ],
+    "color": "cyan",
+    "radius": 0.12,
+    "strength": 24
+   },
+   {
+    "pos": [
+     -0.306,
+     0.511,
+     1.762
+    ],
+    "color": "cyan",
+    "radius": 0.12,
+    "strength": 24
+   }
+  ],
+  "coral_branch_b": [
+   {
+    "pos": [
+     -0.323,
+     0.26,
+     2.128
+    ],
+    "color": "violet",
+    "radius": 0.12,
+    "strength": 24
+   },
+   {
+    "pos": [
+     -0.215,
+     0.418,
+     2.126
+    ],
+    "color": "violet",
+    "radius": 0.12,
+    "strength": 24
+   },
+   {
+    "pos": [
+     0.115,
+     0.416,
+     2.117
+    ],
+    "color": "violet",
+    "radius": 0.12,
+    "strength": 24
+   }
+  ],
+  "coral_branch_c": [
+   {
+    "pos": [
+     0.092,
+     -0.701,
+     2.29
+    ],
+    "color": "seafoam",
+    "radius": 0.12,
+    "strength": 24
+   },
+   {
+    "pos": [
+     -0.032,
+     -0.328,
+     2.267
+    ],
+    "color": "seafoam",
+    "radius": 0.12,
+    "strength": 24
+   },
+   {
+    "pos": [
+     -0.102,
+     -0.825,
+     2.257
+    ],
+    "color": "seafoam",
+    "radius": 0.12,
+    "strength": 24
+   }
+  ],
+  "coral_branch_d": [
+   {
+    "pos": [
+     0.323,
+     -0.133,
+     2.338
+    ],
+    "color": "rose",
+    "radius": 0.12,
+    "strength": 24
+   },
+   {
+    "pos": [
+     0.386,
+     -0.021,
+     2.33
+    ],
+    "color": "rose",
+    "radius": 0.12,
+    "strength": 24
+   },
+   {
+    "pos": [
+     0.386,
+     -0.226,
+     2.329
+    ],
+    "color": "rose",
+    "radius": 0.12,
+    "strength": 24
+   }
+  ],
+  "coral_fan_a": [
+   {
+    "pos": [
+     -1.173,
+     0.191,
+     1.118
+    ],
+    "color": "violet",
+    "radius": 0.1,
+    "strength": 20
+   },
+   {
+    "pos": [
+     0.135,
+     0.151,
+     1.629
+    ],
+    "color": "violet",
+    "radius": 0.1,
+    "strength": 20
+   },
+   {
+    "pos": [
+     1.029,
+     0.206,
+     1.261
+    ],
+    "color": "violet",
+    "radius": 0.1,
+    "strength": 20
+   }
+  ],
+  "coral_fan_b": [
+   {
+    "pos": [
+     -1.249,
+     0.23,
+     1.129
+    ],
+    "color": "seafoam",
+    "radius": 0.1,
+    "strength": 20
+   },
+   {
+    "pos": [
+     0.202,
+     0.257,
+     1.685
+    ],
+    "color": "seafoam",
+    "radius": 0.1,
+    "strength": 20
+   },
+   {
+    "pos": [
+     1.121,
+     0.034,
+     1.265
+    ],
+    "color": "seafoam",
+    "radius": 0.1,
+    "strength": 20
+   }
+  ],
+  "coral_fan_c": [
+   {
+    "pos": [
+     -0.937,
+     0.277,
+     1.177
+    ],
+    "color": "rose",
+    "radius": 0.1,
+    "strength": 20
+   },
+   {
+    "pos": [
+     0.046,
+     0.174,
+     1.515
+    ],
+    "color": "rose",
+    "radius": 0.1,
+    "strength": 20
+   },
+   {
+    "pos": [
+     0.989,
+     0.192,
+     1.129
+    ],
+    "color": "rose",
+    "radius": 0.1,
+    "strength": 20
+   }
+  ],
+  "coral_mound_a": [
+   {
+    "pos": [
+     0.0,
+     0.0,
+     0.62
+    ],
+    "color": "seafoam",
+    "radius": 0.14,
+    "strength": 16
+   }
+  ],
+  "coral_mound_b": [
+   {
+    "pos": [
+     0.0,
+     0.0,
+     0.62
+    ],
+    "color": "rose",
+    "radius": 0.14,
+    "strength": 16
+   }
+  ],
+  "coral_mound_c": [
+   {
+    "pos": [
+     0.0,
+     0.0,
+     0.62
+    ],
+    "color": "cyan",
+    "radius": 0.14,
+    "strength": 16
+   }
+  ],
+  "coral_tube_a": [
+   {
+    "pos": [
+     -0.127,
+     0.048,
+     0.53
+    ],
+    "color": "rose",
+    "radius": 0.09,
+    "strength": 18
+   },
+   {
+    "pos": [
+     -0.027,
+     0.028,
+     0.885
+    ],
+    "color": "rose",
+    "radius": 0.09,
+    "strength": 18
+   },
+   {
+    "pos": [
+     0.037,
+     0.04,
+     0.478
+    ],
+    "color": "rose",
+    "radius": 0.09,
+    "strength": 18
+   }
+  ],
+  "coral_tube_b": [
+   {
+    "pos": [
+     0.162,
+     0.214,
+     0.331
+    ],
+    "color": "cyan",
+    "radius": 0.09,
+    "strength": 18
+   },
+   {
+    "pos": [
+     -0.159,
+     -0.042,
+     0.681
+    ],
+    "color": "cyan",
+    "radius": 0.09,
+    "strength": 18
+   },
+   {
+    "pos": [
+     0.531,
+     -0.121,
+     1.016
+    ],
+    "color": "cyan",
+    "radius": 0.09,
+    "strength": 18
+   }
+  ],
+  "coral_tube_c": [
+   {
+    "pos": [
+     -0.156,
+     0.101,
+     0.351
+    ],
+    "color": "violet",
+    "radius": 0.09,
+    "strength": 18
+   },
+   {
+    "pos": [
+     0.052,
+     0.114,
+     0.817
+    ],
+    "color": "violet",
+    "radius": 0.09,
+    "strength": 18
+   },
+   {
+    "pos": [
+     -0.285,
+     0.104,
+     0.824
+    ],
+    "color": "violet",
+    "radius": 0.09,
+    "strength": 18
+   }
+  ]
+ },
+ "total_tris": 63213
+}

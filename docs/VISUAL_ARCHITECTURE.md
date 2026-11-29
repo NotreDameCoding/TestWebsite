@@ -259,3 +259,49 @@ After Phase 2 the owner asked that the 3D jellyfish **follow the reference photo
 - **Palette:** the bell shades blue-teal (crown) → violet → pink at the margin. Warm **orange-pink** is the glow of the beaded band, the central frilled mass and the glints on the oral arms. Photophores are green, pink, orange and cyan. The earlier "rose only" accent is superseded. `--glow-rose` stays the jellyfish's pink, and `--glow-orange` (`#FFA25C`) joins it for the jellyfish only. The world keeps cyan, seafoam, violet and rare amber.
 - **Anatomy (blueprint counts kept):** 14 lobes, 2.4:1 bell, 4 gonads, radial and ring canals, 4 oral arms (1.32–1.62 m), 16 tentacles (1.65–2.25 m) plus 44 fine threads and about 96 fringe filaments.
 - **Tentacle character:** varied length, thickness and colour, but one coherent family. See `CLAUDE.md`.
+
+---
+
+## Phase 4 addendum: the world as built
+
+All geometry is procedural Blender Python (deterministic seeds) exported as GLB, optimised with meshopt (`tools/optimize-assets.sh`), and placed from `public/world-manifest.json`. Total payload **4.8 MB** for the world plus 0.63 MB for the jellyfish.
+
+| File | Contents | LOD0 tris | All LODs | Size |
+|---|---|---|---|---|
+| `terrain.glb` | 11 full-width rows (144 m × 24 m), 3 LODs each (0.75 / 1.5 / 3 m cells), skirts, analytic normals | 145k | 195k | 1.46 MB |
+| `rocks.glb` | 6 boulders, 6 cliff pieces (3 ledges + 3 blocks), 5 basalt columns, 4 distant spires | 113k | 148k | 0.93 MB |
+| `coral.glb` | 4 branching, 3 fans (split ribs + veins), 3 mounds, 3 tube clusters | 44k | 63k | 0.60 MB |
+| `flora.glb` | 4 frond clusters, 3 bulb stalks (speckled glow), 2 feather plants, 2 glow pods | 9k | 13k | 0.17 MB |
+| `grotto.glb` | 2 overhang roofs, 3 walls, 2 floor lips, 4 hanging branches | 115k | 152k | 1.01 MB |
+| `gate.glb` | the Gate arch (about 52 m wide) | 18k | 24k | 0.18 MB |
+
+**Layout (693 instances, 698 glow emitters):** grotto 41, twilight shelf 34, shelf wall 167, coral terrace 138, basalt trench 129, abyssal basin 184. Emitters come from the glow anchors recorded on each coral and flora asset: cyan 270, seafoam 180, violet 176, rose 72. The Gate stands at (0, 150) on the basin floor, and the basin centre is kept clear so nothing stands behind the jellyfish.
+
+**Deviations from the Phase 2 plan**
+- **Terrain is delivered as rows, not 24 m square chunks.** Square tiles at mixed LODs produced a visible seam; one row per node has no left-right seams at all, and LOD changes only along the direction of travel (hidden by skirts).
+- **Cliff pieces:** 6 variants (3 ledges, 3 blocks) are used on the shelf-wall and trench-wall faces. Detail comes from rock instances rather than from the heightfield.
+- **Glow pods** (small beaded mounds) were added to the flora set as the main sources of the basin glow fields.
+- **Triangle counts** are lower than the Phase 2 estimates (about 444k at LOD0 in total vs about 900k planned), because rock and coral detail is carried by many instances.
+
+**Budget estimate (`tools/check_world.py`, view-cone approximation, no occlusion culling):**
+
+| p | Draw calls | Triangles |
+|---|---|---|
+| 0.03 | ~115 | ~931k |
+| 0.24 | ~113 | ~1,035k |
+| 0.43 | ~106 | ~912k |
+| 0.64 | ~82 | ~322k |
+| 0.88 | ~71 | ~212k |
+| 0.97 | ~72 | ~198k |
+
+Within the Phase 2 desktop budget (≤ 120 draw calls, ≤ 1.5 M triangles). Real figures must be measured in Phase 5 with `renderer.info`.
+
+**LOD rule** (stored in the manifest): instance LOD by camera distance d, L0 if d < 30·k, L1 if d < 90·k, else L2, with k = max(1, scale × 0.5). Flora, coral and hanging branches skip L1. Terrain rows use L0 below 45 m, L1 below 110 m, else L2, measured along the descent only.
+
+**Palette change:** after the first in-scene renders the rock and sediment albedos were raised (rock about 0.03–0.12 linear instead of about 0.02), because near-black albedo left cliff faces flat even with side lighting. Runtime fog and lighting darken them again, and it is much easier to darken than to brighten.
+
+**Render lessons (apply to Phase 5 too)**
+1. **Many small emissive meshes must not be light sources.** Thousands of tiny emissive pieces (marine snow, bead and speckle meshes) each act as a light, which dusts every surface with colored salt-and-pepper noise. In Cycles set `emission_sampling = 'NONE'` on emissive materials. In the runtime the same rule applies by design: glow lights surfaces only through the shared glow-field uniform block (nearest 32 emitters), never per-mesh.
+2. **Glow lights are shadowless, soft and nearest-32.** Shadowless point lights with a large soft radius light nearby rock and sand without noise.
+3. **Form comes from a side key light**, not from the downwelling light alone: a cool key from the right and front, a violet rim, and faint shadowless fills.
+4. **Terrain needs continuous normals** from the global height function, or chunk edges show up as lines under any nearby light.

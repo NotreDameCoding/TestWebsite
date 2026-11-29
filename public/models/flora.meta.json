@@ -1,0 +1,288 @@
+{
+ "seed": 5051,
+ "family": "flora",
+ "assets": {
+  "flora_frond_a": {
+   "lods": {
+    "0": 520,
+    "1": 224,
+    "2": 84
+   }
+  },
+  "flora_frond_b": {
+   "lods": {
+    "0": 624,
+    "1": 224,
+    "2": 84
+   }
+  },
+  "flora_frond_c": {
+   "lods": {
+    "0": 728,
+    "1": 224,
+    "2": 84
+   }
+  },
+  "flora_frond_d": {
+   "lods": {
+    "0": 520,
+    "1": 224,
+    "2": 84
+   }
+  },
+  "flora_bulb_a": {
+   "lods": {
+    "0": 1275,
+    "1": 160,
+    "2": 56
+   }
+  },
+  "flora_bulb_b": {
+   "lods": {
+    "0": 1700,
+    "1": 160,
+    "2": 56
+   }
+  },
+  "flora_bulb_c": {
+   "lods": {
+    "0": 1275,
+    "1": 160,
+    "2": 56
+   }
+  },
+  "flora_feather_a": {
+   "lods": {
+    "0": 702,
+    "1": 320,
+    "2": 162
+   }
+  },
+  "flora_feather_b": {
+   "lods": {
+    "0": 702,
+    "1": 320,
+    "2": 162
+   }
+  },
+  "flora_pod_a": {
+   "lods": {
+    "0": 520,
+    "1": 260,
+    "2": 140
+   }
+  },
+  "flora_pod_b": {
+   "lods": {
+    "0": 520,
+    "1": 260,
+    "2": 140
+   }
+  }
+ },
+ "anchors": {
+  "flora_frond_a": [
+   {
+    "pos": [
+     0.0,
+     0.0,
+     1.8
+    ],
+    "color": "seafoam",
+    "radius": 0.12,
+    "strength": 14
+   }
+  ],
+  "flora_frond_b": [
+   {
+    "pos": [
+     0.0,
+     0.0,
+     1.8
+    ],
+    "color": "cyan",
+    "radius": 0.12,
+    "strength": 14
+   }
+  ],
+  "flora_frond_c": [
+   {
+    "pos": [
+     0.0,
+     0.0,
+     1.8
+    ],
+    "color": "seafoam",
+    "radius": 0.12,
+    "strength": 14
+   }
+  ],
+  "flora_frond_d": [
+   {
+    "pos": [
+     0.0,
+     0.0,
+     1.8
+    ],
+    "color": "violet",
+    "radius": 0.12,
+    "strength": 14
+   }
+  ],
+  "flora_bulb_a": [
+   {
+    "pos": [
+     -0.469,
+     0.479,
+     1.042
+    ],
+    "color": "seafoam",
+    "radius": 0.08087586541736957,
+    "strength": 22
+   },
+   {
+    "pos": [
+     -0.186,
+     0.53,
+     1.151
+    ],
+    "color": "cyan",
+    "radius": 0.0685274500114118,
+    "strength": 22
+   },
+   {
+    "pos": [
+     -0.064,
+     -0.527,
+     1.68
+    ],
+    "color": "violet",
+    "radius": 0.0748554122092962,
+    "strength": 22
+   }
+  ],
+  "flora_bulb_b": [
+   {
+    "pos": [
+     0.32,
+     -0.468,
+     0.801
+    ],
+    "color": "cyan",
+    "radius": 0.10363505368074893,
+    "strength": 22
+   },
+   {
+    "pos": [
+     -0.569,
+     0.337,
+     1.728
+    ],
+    "color": "violet",
+    "radius": 0.11473953907217785,
+    "strength": 22
+   },
+   {
+    "pos": [
+     -0.606,
+     0.182,
+     1.189
+    ],
+    "color": "seafoam",
+    "radius": 0.0756724112455141,
+    "strength": 22
+   },
+   {
+    "pos": [
+     -0.418,
+     0.773,
+     1.347
+    ],
+    "color": "cyan",
+    "radius": 0.07906721748547645,
+    "strength": 22
+   }
+  ],
+  "flora_bulb_c": [
+   {
+    "pos": [
+     -0.326,
+     0.109,
+     1.295
+    ],
+    "color": "violet",
+    "radius": 0.07704441100403497,
+    "strength": 22
+   },
+   {
+    "pos": [
+     -0.147,
+     0.516,
+     0.869
+    ],
+    "color": "seafoam",
+    "radius": 0.09326258645260121,
+    "strength": 22
+   },
+   {
+    "pos": [
+     -0.214,
+     -0.264,
+     0.971
+    ],
+    "color": "cyan",
+    "radius": 0.10813831456091234,
+    "strength": 22
+   }
+  ],
+  "flora_feather_a": [
+   {
+    "pos": [
+     0.008,
+     -0.017,
+     1.279
+    ],
+    "color": "cyan",
+    "radius": 0.08,
+    "strength": 16
+   }
+  ],
+  "flora_feather_b": [
+   {
+    "pos": [
+     -0.045,
+     -0.017,
+     1.622
+    ],
+    "color": "violet",
+    "radius": 0.08,
+    "strength": 16
+   }
+  ],
+  "flora_pod_a": [
+   {
+    "pos": [
+     0.0,
+     0.0,
+     0.22
+    ],
+    "color": "seafoam",
+    "radius": 0.12,
+    "strength": 18
+   }
+  ],
+  "flora_pod_b": [
+   {
+    "pos": [
+     0.0,
+     0.0,
+     0.22
+    ],
+    "color": "cyan",
+    "radius": 0.12,
+    "strength": 18
+   }
+  ]
+ },
+ "total_tris": 12730
+}

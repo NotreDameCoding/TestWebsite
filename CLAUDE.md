@@ -57,6 +57,13 @@ The full technical plan is in `docs/BLUEPRINT.md`, and the visual plan (tokens, 
 - Preview renders: EEVEE works headless through software EGL. Cycles is CPU-only and **must set `scene.cycles.use_denoising = False`** (no OIDN). Every asset gets preview renders in `docs/renders/` before it is accepted.
 - `bpy` has numpy only because `python3-numpy` is installed (the glTF exporter needs it).
 
+## World assets (Phase 4)
+- Build scripts: `blender/assets/{rocks,terrain,life,grotto,gate}/build.py` (shared helpers in `blender/lib/common.py`, terrain profile in `blender/lib/world.py`). Layout: `blender/layout/compose.py` writes `public/world-manifest.json`. Verification renders: `blender/layout/render_world.py`.
+- Rebuild order: assets -> `tools/optimize-assets.sh .build/raw/X.glb public/models/X.glb` -> `compose.py` -> `python3 tools/check_world.py` (budgets) -> `render_world.py`.
+- Node names are `<asset>_<variant>_L<lod>`; terrain rows are `terrain_0_<row>_L<lod>` with world-space vertices. Vertex colour alpha is the glow weight; `_SWAY` is the sway weight on coral and flora.
+- Manifest coordinates are Blender space (Z up). Runtime conversion: position (x, y, z) -> three (x, z, -y); quaternion (x, y, z, w) -> (x, z, -y, w). The LOD rule is in the manifest.
+- **Render rules:** emissive materials must not be sampled as lights (`emission_sampling = 'NONE'`); glow lights are shadowless, soft and nearest-32; terrain uses analytic normals; rock albedo was lifted so cliffs keep form.
+
 ## Verification rules
 - Judge visuals from **actual renders and browser screenshots**, never from code alone.
 - Runtime supports `?t=<seconds>` (freeze time), `?p=<0..1>` (freeze scroll progress), `?q=`, `?reduce=1` and `?debug` (a `renderer.info` HUD) for deterministic captures. Seed all randomness.

@@ -513,4 +513,5 @@ def main():
         json.dump(dict(seed=SEED, count=len(EMITTERS), emitters=EMITTERS), fh, indent=0)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(".build/blockout.blend"))
 
-main()
+if __name__ == "__main__":
+    main()
