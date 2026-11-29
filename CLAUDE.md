@@ -69,6 +69,14 @@ The full technical plan is in `docs/BLUEPRINT.md`, and the visual plan (tokens, 
 - **Marine life:** `fauna.glb` (open water) and `benthos.glb` (seabed); manifest instances may carry `f` behaviour (`drift`, `swim`, `school`, `swarm`) and attached emitters (`i`).
 - **Render rules:** emissive materials must not be sampled as lights (`emission_sampling = 'NONE'`); glow lights are shadowless, soft and nearest-32; terrain uses analytic normals; rock albedo was lifted so cliffs keep form.
 
+## Runtime (Phase 5) -- Vite + TypeScript + three.js
+- Run: `npm run dev` (http://127.0.0.1:5173), `npm run build` (typecheck + production build, about 6.8 MB total), `npm run typecheck`. `python3 tools/export-narrative.py` regenerates `public/narrative.json` from `blender/layout/narrative.py` (the camera / jellyfish framing / light source of truth, ported to `src/narrative/narrative.ts`).
+- Layout: `src/core` (engine, params, quality, assets, coords), `src/world` (environment, glowField, materials, uniforms), `src/jellyfish`, `src/fx` (particles, shafts, post), `src/narrative`, `src/shaders/*.glsl` (`?raw` imports), `src/ui`, `src/styles`.
+- **URL harness:** `?p=` freeze scroll progress, `?t=` freeze time (renders a deterministic frame and stops), `?q=low|med|high`, `?res=WxH`, `?debug` (HUD), `?bloom=0`, `?reduce=1` (Phase 7), `?off=glow,suns,amb,hero,emis,fog,post` (isolate lighting terms when debugging).
+- **Captures / tests:** `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers python3 tools/capture.py --p 0.03 0.43 --q high --res 1280x720 --nodebug --out docs/renders/phase5` (fails on any console error; prints draw calls and triangles), `python3 tools/test_scroll.py` (live native-scroll test, reverse scrolling).
+- **Rendering rules:** world materials are `MeshStandardMaterial` patched with `onBeforeCompile` (glow-field lighting, vertex-colour alpha as glow weight, glass variant). Every world geometry is normalised to one float layout (`position, normal, color, _sway`) so each family + material class is ONE `BatchedMesh` (about 31-38 draw calls total); per-instance LOD via `setGeometryIdAt`. Terrain is plain meshes (rows). Jellyfish parts use custom `ShaderMaterial`s (`jelly.*.glsl`), the bell in two passes. Post: HDR composer, restrained bloom (strength 0.2, threshold 1.05), vignette + grain, AgX tone mapping. Colour attribute alpha must stay the GLOW weight (never opacity).
+- **Calibration:** light intensities mirror the Blender verification renders (suns x0.52, world emission gain 3.0, glow radiance K 0.18, hero light 160 + 9000*boost x 0.00806). Pulse rings are deliberately subtle (strength x0.5).
+
 ## Verification rules
 - Judge visuals from **actual renders and browser screenshots**, never from code alone.
 - Runtime supports `?t=<seconds>` (freeze time), `?p=<0..1>` (freeze scroll progress), `?q=`, `?reduce=1` and `?debug` (a `renderer.info` HUD) for deterministic captures. Seed all randomness.

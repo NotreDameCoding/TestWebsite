@@ -1,0 +1,9 @@
+:root { --abyss:#020812; --text:#DCEFF2; --text-dim:rgba(220,239,242,.7); }
+* { box-sizing: border-box; margin: 0; }
+html, body { background: var(--abyss); color: var(--text); }
+body { font-family: system-ui, sans-serif; overflow-x: hidden; }
+#abyss { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; }
+#scroll-space { position: relative; height: 1000vh; pointer-events: none; }   /* native scroll; Phase 7 replaces this with the chapter sections */
+#loading { position: fixed; inset: 0; display: grid; place-items: center; background: var(--abyss); color: var(--text-dim); font-size: 15px; transition: opacity .8s ease; z-index: 5; }
+#loading.done { opacity: 0; pointer-events: none; }
+#debug { position: fixed; left: 8px; top: 8px; z-index: 9; color: #9CFFC4; font: 11px/1.35 ui-monospace, monospace; background: rgba(2,8,18,.7); padding: 6px 8px; border-radius: 4px; white-space: pre; pointer-events: none; }

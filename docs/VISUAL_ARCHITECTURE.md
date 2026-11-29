@@ -326,3 +326,25 @@ Within the Phase 2 desktop budget (≤ 120 draw calls, ≤ 1.5 M triangles). Rea
 **Lighting budget:** with all marine life the view-cone estimate stays under 1.3 M triangles. Draw calls are about 31 with one `THREE.BatchedMesh` per family and material, or about 158 with one `InstancedMesh` per asset-LOD. **Phase 5 must use batching** to stay inside the 120 draw-call budget.
 
 5. **The final illumination comes FROM the jellyfish.** The hero must stand out and read as the light source, not the scene flooding. For p 0.90 to 0.97: the overall exposure drops by about 32%; the key, fill and ambient boosts are small (key +0.5, ambient +0.05); world glow lights rise only 30%; the Gate gets a faint backlight (about 4 kW instead of 24 kW) so it reads as a silhouette; and the jellyfish glows about 2.7x harder with a strong, soft point light at its centre (about 9 kW, radius 2.2 m) that lights the floor and nearby reef with natural inverse-square falloff. In the runtime, implement the same hierarchy: the pulse wavefront is centred on the jellyfish (`narrative.PULSE_EVENTS`), brightness is highest near the jelly and falls off with distance, and nothing else in the frame may exceed the jellyfish's brightness.
+
+---
+
+## Phase 5 addendum: the real-time scene
+
+The Three.js site (`src/`) renders the same world, camera path, lighting and hero as the Blender verification frames, driven by `public/world-manifest.json` and `public/narrative.json`.
+
+| Check | Result |
+|---|---|
+| Console / WebGL errors (all chapters, three tiers, portrait, live scroll) | none |
+| Draw calls (scene) | 29-38 (budget 120) |
+| Triangles on screen | 0.25 M - 1.11 M (budget 1.5 M) |
+| Programs compiled | 19-20 |
+| Instances | 2,580 (med) / 3,190 (high, with fish schools) |
+| Shipped size | 6.8 MB (JS 186 KB gzip, models 5.4 MB) |
+| Frame budget | not measurable here (software rendering): to confirm on real hardware |
+
+**Quality tiers** (`?q=`): high (DPR 2, 36k particles, 32 glow lights, MSAA x4, all shafts), med (DPR 1.5, 16k, 24, MSAA x4), low (DPR 1.25 and 0.8 scale, 6k, 16 glow lights, no bloom, no MSAA). Auto-detection falls back to low on software renderers, med on mobile or <= 4 GB / <= 4 cores.
+
+**Calibration against the Blender references** (mean luminance, three.js / Blender): opening 1.07, descent 1.12, craft 1.15, technology 1.01, arrival 0.70 (deliberately darker), final illumination matched by eye (the jellyfish is the brightest object; halo restrained). A key finding: the pulse rings were originally the dominant light in the middle chapters, so they are now subtle.
+
+**Known gaps to address in later phases:** the jellyfish is a static pose (animation, cursor and travelling pulses are Phase 6); the opening shaft is slightly too bright in portrait; glass sponges read as pale vases; no scroll copy or navigation yet (Phase 7).
