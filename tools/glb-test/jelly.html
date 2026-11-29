@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Jellyfish GLB load test</title>
+<style>html,body{margin:0;background:#06152B;height:100%}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+// Minimal Phase 3 load test: loads the optimised GLB, reports rig attributes, draws it with plain materials (no custom shaders yet).
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+const q = new URLSearchParams(location.search);
+const renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setPixelRatio(1); renderer.setSize(innerWidth, innerHeight); document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0a2646);
+const cam = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 50);
+const yaw = parseFloat(q.get("yaw") || "-35") * Math.PI / 180; cam.position.set(Math.sin(yaw) * 5.6, -0.7, Math.cos(yaw) * 5.6); cam.lookAt(0, -0.95, 0);
+const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+loader.load("/public/models/jellyfish.glb", (gltf) => {
+  const report = { meshes: {}, errors: [] }; let tris = 0;
+  gltf.scene.traverse((o) => {
+    if (!o.isMesh) return;
+    const g = o.geometry, names = Object.keys(g.attributes);
+    report.meshes[o.name] = { verts: g.attributes.position.count, attrs: names };
+    tris += (g.index ? g.index.count : g.attributes.position.count) / 3;
+    const additive = /Bell|Arms|Manubrium|Strands|Fringe/.test(o.name);
+    o.material = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: additive ? 0.65 : 1, side: THREE.DoubleSide, depthWrite: !additive, blending: THREE.AdditiveBlending });
+  });
+  const box = new THREE.Box3().setFromObject(gltf.scene); report.bounds = { min: box.min.toArray().map(v => +v.toFixed(2)), max: box.max.toArray().map(v => +v.toFixed(2)) };
+  report.tris = tris; scene.add(gltf.scene); renderer.render(scene, cam);
+  window.__report = report; window.__ready = true;
+}, undefined, (e) => { window.__report = { error: String(e) }; window.__ready = true; });
+</script></body></html>

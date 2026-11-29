@@ -3,8 +3,8 @@
 | Phase | Model | Status |
 |---|---|---|
 | 1 Audit and technical blueprint | Opus | ✅ Complete (approved) |
-| 2 Visual architecture and asset planning | Opus | ✅ Complete, awaiting approval |
-| 3 Jellyfish modelling | Sonnet | — |
+| 2 Visual architecture and asset planning | Opus | ✅ Complete (approved) |
+| 3 Jellyfish modelling | Sonnet | ✅ Complete, awaiting approval |
 | 4 Blender environment | Sonnet | — |
 | 5 Three.js scene and rendering | Sonnet | — |
 | 6 Organic animation and interactions | Sonnet | — |
@@ -113,9 +113,56 @@ Wait for the user's approval to begin Phase 2. Then start **Phase 2 (Opus)**: re
 - Storyboards are greybox. Materials, the jellyfish stand-in, and the hexagonal bokeh are not representative of final quality.
 - Phase 2 does not cover portrait framing for every chapter (only Opening, Craft and Contact were rendered).
 
-### Exact next action
+### Exact next action (Phase 2, superseded)
 Wait for the owner's approval to begin **Phase 3 (jellyfish modelling, Sonnet)**:
 1. Read `CLAUDE.md`, this file, and VISUAL_ARCHITECTURE §8 (jellyfish brief).
 2. Build `blender/assets/jellyfish/build.py`: 1.1 m ruffled bell with 14 lobes, inner and outer surfaces, 4 horseshoe gonads, canals, manubrium, 4 frilled rose oral arms, 16 tentacles, marginal fringe, photophore points, and the rig attributes `_STRAND`, `_S`, `_RADIAL`, `_LOBE`.
 3. Preview renders at the storyboard viewing distances (no anatomy close-ups).
 4. Export the GLB and verify the attributes.
+
+---
+
+## Phase 3 — Jellyfish modelling and refinement (2026-11-29)
+
+### Completed
+- **`blender/assets/jellyfish/build.py`:** a deterministic Blender Python build (seed `20261129`) of the jellyfish rest pose and rig data, with a built-in anatomy and rig-data validator (16 checks), GLB and meta export, and a preview renderer.
+- **Model (10 named parts, 80.5k triangles):** bell (inner and outer surfaces, 14 lobes, ruffled skirt, fine ribs; 19.7k tris), radial canals plus ring canal, beaded ring (two glowing bands), 4 horseshoe gonads, manubrium (central column plus 15 frilled curtains), 4 lacy oral arms, photophores (260 on the bell plus beads on the arms and frills), 16 main tentacles, 44 fine threads that follow their parents, and 96 fringe filaments (frayed on one side as in the reference).
+- **Rig data exported with the GLB:** `_RADIAL` (apex to margin), `_LOBE` (cos of 14 times the angle), `_INNER` (0 outer, 1 inner surface), `_STRAND` (chain id; fine threads reuse their parent's; fringe is 100+), `_S` (position along the parent chain), and `COLOR_0` (rgb tint, alpha is glow weight). `public/models/jellyfish.meta.json` holds counts, bounds, each chain's length and root, and a rest-pose spine (16 samples per chain) for the Phase 6 Verlet setup.
+- **Pipeline:** `tools/optimize-assets.sh` (gltf-transform dedup, prune, meshopt), `tools/check_glb.py` (triangle, size and attribute budget check), and `tools/glb-test/` (Three.js + Playwright load test).
+- **Renders:** `docs/renders/phase3/` has front, three-quarter, side and back-three-quarter views at viewing distance, an opening-chapter framing view, and `sheet_views.png`. There are no anatomy close-ups.
+- **Output:** `public/models/jellyfish.glb` (0.63 MB after meshopt) and `public/models/jellyfish.meta.json`.
+
+### Owner direction received this phase
+- **Follow the reference photo precisely** for the 3D jellyfish (blueprint is advice only). Done: the look is documented in `CLAUDE.md` and `VISUAL_ARCHITECTURE.md` (Phase 3 addendum).
+- **Tentacles too uniform**, then **too frizzy and random** after my first pass. Final approach: one family (shared current), gentle S-curves, a few soft tip curls, varied length, thickness and colour, fine threads bundled with their parents.
+
+### Key decisions
+- Custom attributes survive both Blender's glTF export and meshopt compression. Three.js lowercases them (`_radial`, `_strand`, `_s`, `_lobe`, `_inner`) and calls `COLOR_0` `color`.
+- Blender's export materials are simple (translucent PBR, per-part), and the previews swap in richer node shaders. **The final look is built from the vertex data in Phase 5 shaders**, not from the Blender materials.
+- Skinning plan for Phase 6: Verlet chains (16 tentacles, 4 arms) are initialised from each chain's rest spine, and vertices are carried by their rest-frame offsets from that spine. Fine threads follow their parent's chain, so very different shapes from the parent will distort under big bends. Keep the bundle similar (this is why fine threads copy their parent's parameters).
+- Blender's tentacle `length` is path length. Vertical extent is a little less because the curves bend.
+
+### Skills used
+`threejs-asset-pipeline` (gltf-transform steps), `threejs-skills` and `threejs-animation` (loader, attribute handling, Y-up), `webapp-testing` (Playwright load test), `shader-glsl` (preview material design).
+
+### Tests performed
+| Check | Result |
+|---|---|
+| `validate()`: 14 lobes, 2.4:1 ratio, 16 tentacles at 1.5–2.05× diameter, 4 arms at 1.2–1.47×, attribute ranges and chain ids | ✅ 16/16 |
+| Raw and optimised GLB budget and attribute check (`check_glb.py`) | ✅ 80.5k tris, 0.63 MB, all attributes |
+| Three.js load test (headless Chromium, meshopt decoder) | ✅ 10 meshes, upright, no console errors |
+| Preview renders from 4 angles plus opening framing (Cycles CPU, 64 samples) | ✅ |
+| Side-by-side comparison with the reference | ✅ reviewed; remaining differences below |
+| Anatomy close-ups | ✅ none produced (renders are whole-organism) |
+
+### Known limitations
+- **Triangle count 80.5k vs the 65k target.** Within the Phase 2 budgets overall (≤1.5M on screen), but the bell (19.7k) and photophore beads (14k) are the places to trim if Phase 5 profiling needs it.
+- The preview materials are a stand-in. The reference's luminous, speckled, soft translucency (and the dark crown with the pink glowing rim line) comes from Phase 5 shaders.
+- The oral arms' frills are still more regular than the reference's lacy edges. Phase 5 can add alpha-edge noise in the shader.
+- The reference's tentacles are about 2.5× the bell width, while the blueprint caps at 2.05×. I kept the blueprint cap so the whole organism stays in frame.
+
+### Exact next action
+Wait for the owner's approval to begin **Phase 4 (Blender environment, Sonnet)**:
+1. Read `CLAUDE.md`, this file, and `VISUAL_ARCHITECTURE.md` (zones, asset list, budgets, grotto and glow references).
+2. Build `blender/assets/{terrain,rocks,coral,flora,structures}/build.py` (deterministic, with LODs), starting with the opening grotto, shelf and the Gate.
+3. Compose into `public/world-manifest.json` along the camera path from `blender/layout/narrative.py`, check Blender renders from every chapter camera against the Phase 2 storyboards, and export optimised GLBs with `tools/optimize-assets.sh`.

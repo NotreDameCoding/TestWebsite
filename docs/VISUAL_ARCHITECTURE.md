@@ -251,3 +251,11 @@ Overview sheets: `renders/phase2/sheet_desktop.png`, `renders/phase2/sheet_portr
 - ⚠️ **Fixed in data, verify in Phase 5:** the desktop finale headline overlapped the tentacle tips. Finale bell NDC y is raised 0.32 → 0.42 (`JELLY_KEYS`).
 - ⚠️ **Stand-in only:** the gonad arcs read as dashes from side angles. The Phase 3 model must keep them diffuse and inside the bell.
 - Near marine-snow specks render as hexagons in Blender (low-poly specks under depth of field). At runtime they are soft discs.
+
+---
+
+## Phase 3 addendum: the jellyfish now follows the owner's reference photo
+After Phase 2 the owner asked that the 3D jellyfish **follow the reference photo precisely**, using the blueprint only as supporting advice. That changes the jellyfish colour direction in §1, §2 and §8:
+- **Palette:** the bell shades blue-teal (crown) → violet → pink at the margin. Warm **orange-pink** is the glow of the beaded band, the central frilled mass and the glints on the oral arms. Photophores are green, pink, orange and cyan. The earlier "rose only" accent is superseded. `--glow-rose` stays the jellyfish's pink, and `--glow-orange` (`#FFA25C`) joins it for the jellyfish only. The world keeps cyan, seafoam, violet and rare amber.
+- **Anatomy (blueprint counts kept):** 14 lobes, 2.4:1 bell, 4 gonads, radial and ring canals, 4 oral arms (1.32–1.62 m), 16 tentacles (1.65–2.25 m) plus 44 fine threads and about 96 fringe filaments.
+- **Tentacle character:** varied length, thickness and colour, but one coherent family. See `CLAUDE.md`.
