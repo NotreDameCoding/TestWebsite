@@ -22,7 +22,7 @@ const SUNS = [
   { name: "fill2", color: "#8A86D8", dir: [-0.4, -0.6, 0.5], f: (dw: number, b: number) => 0.04 + 0.9 * dw + 0.10 * b },
 ];
 
-const LAG_MAX_M = 0.7;      // max distance (m) the render camera may trail the camera pose at the jelly's progress
+const LAG_MAX_M = 1.3, NDC_X = 0.62, NDC_Y_LO = -0.12, NDC_Y_HI = 0.78;      // max distance (m) the render camera may trail the camera pose at the jelly's progress
 export class Engine {
   renderer!: WebGLRenderer; scene = new Scene(); camera = new PerspectiveCamera(40, 1, 0.1, 700);
   q!: QualityCfg; params!: Params; narrative!: Narrative; env!: Environment; glow!: GlowField; jelly!: Jellyfish; particles!: Particles; shafts!: Shafts; post!: Post; u!: WorldUniforms;
@@ -30,7 +30,7 @@ export class Engine {
   /** System A (scroll progress) + System B (velocity-driven response), see motion.ts. */
   readonly motion = new ScrollMotion(); reduceLive = false;
   private suns: DirectionalLight[] = []; private amb = new AmbientLight(0x000000, 1); private fog = new FogExp2(0x020812, 0.02);
-  private camPos = new Vector3(); private camTgt = new Vector3(); private jellyPos = new Vector3(); private jCam = new Vector3(); private jTgt = new Vector3(); private fwd = new Vector3(); private trail = new Vector3(); private tmp = new Vector3(); private evPos = new Vector3(); private evCam = new Vector3(); private evTgt = new Vector3();
+  private camPos = new Vector3(); private camTgt = new Vector3(); private jellyPos = new Vector3(); private jCam = new Vector3(); private jTgt = new Vector3(); private fwd = new Vector3(); private ndc = new Vector3(); private lastAspect = -1; private pulseO: Vector3[] = []; private colA = new Color('#C9B4FF'); private colB = new Color('#B8C8FF'); private trail = new Vector3(); private tmp = new Vector3(); private evPos = new Vector3(); private evCam = new Vector3(); private evTgt = new Vector3();
 
   async init(canvas: HTMLCanvasElement, params: Params, onProgress: (f: number) => void) {
     this.params = params;
@@ -49,6 +49,9 @@ export class Engine {
     this.post = new Post(renderer, this.scene, this.camera, this.q, renderer.domElement.width, renderer.domElement.height); onProgress(1);
   }
   private measure() { this.width = this.params.res?.[0] ?? window.innerWidth; this.height = this.params.res?.[1] ?? window.innerHeight; }
+  /** Dynamic resolution (0.55..1 of the tier's pixel ratio), driven by the frame-time governor in main.ts. */
+  setScale(k: number) { this.scale = k; this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.q.dprMax) * this.q.resScale * k); this.renderer.setSize(this.width, this.height, false); this.post.setSize(this.width, this.height); }
+  private scale = 1;
   resize() { this.measure(); this.renderer.setSize(this.width, this.height, false); this.post.setSize(this.width, this.height); }
 
   /** Everything that depends on scroll progress p and time: pure function of (p, time) so reverse scrolling and frozen frames are exact. */
@@ -61,28 +64,36 @@ export class Engine {
     this.camera.aspect = aspect; this.camera.fov = portrait ? 52 : this.narrative.data.fov; this.camera.updateProjectionMatrix();
     this.narrative.camera(p, this.jCam, this.jTgt);
     this.narrative.camera(pc, this.camPos, this.camTgt);
-    const lagM = this.camPos.distanceTo(this.jCam);                                  // bound the camera's lag in METRES (steep cliff stretches would otherwise amplify a progress lag)
+    const lagM = this.camPos.distanceTo(this.jCam);                                  // the camera trails the hero by a bounded number of METRES (jelly leads, camera follows)
     if (lagM > 1e-4) { const k = (LAG_MAX_M * Math.tanh(lagM / LAG_MAX_M)) / lagM; if (k < 0.999) this.narrative.camera(p - (p - pc) * k, this.camPos, this.camTgt); }
     this.camera.position.copy(this.camPos); this.camera.up.set(0, 1, 0); this.camera.lookAt(this.camTgt); this.camera.updateMatrixWorld(true);
-    this.narrative.jellyPosition(p, aspect, this.jCam, this.jTgt, this.jellyPos); this.jelly.group.position.copy(this.jellyPos);
-    this.jelly.animate(time, dt, this.jellyPos, m.speed, reduce ? 0.35 : 1);
+    this.narrative.jellyPosition(p, aspect, this.jCam, this.jTgt, this.jellyPos);
+    this.camera.updateMatrixWorld(true); this.ndc.copy(this.jellyPos).project(this.camera);
+    if (!(this.ndc.x > -NDC_X && this.ndc.x < NDC_X && this.ndc.y > NDC_Y_LO && this.ndc.y < NDC_Y_HI) && lagM > 1e-4) {   // keep the hero framed: relax the camera lag, never the hero
+      const over = Math.max(Math.abs(this.ndc.x) - NDC_X, NDC_Y_LO - this.ndc.y, this.ndc.y - NDC_Y_HI, 0), k = MathUtils.clamp(1 - over * 2.2, 0.25, 1);
+      this.narrative.camera(p - (p - pc) * k * Math.min(1, LAG_MAX_M * Math.tanh(lagM / LAG_MAX_M) / lagM), this.camPos, this.camTgt);
+      this.camera.position.copy(this.camPos); this.camera.lookAt(this.camTgt); this.camera.updateMatrixWorld(true);
+    }
+    this.jelly.animate(time, dt, this.jellyPos, m.speed, reduce ? 0.35 : 1); this.jelly.group.position.copy(this.jellyPos); this.jelly.group.position.y += this.jelly.bob;
     this.jelly.setGlow(0.9 + 1.8 * boost); this.jelly.setPrimary(1.6 - 0.3 * boost);          // two primary sources stay prominent; the rest of the body is restrained until the illumination
 
     // world lighting + fog: dark world before the illumination (60/40 look), the jelly lights its own pool, the finale front reveals the rest spatially
-    const fogDim = 0.5 + 0.5 * MathUtils.smoothstep(p, 0.93, 0.99); L.fog.multiplyScalar(fogDim);
-    this.fog.color.copy(L.fog); this.fog.density = 1.8 / L.visibility; this.scene.background = L.fog;
+    const rev = MathUtils.smoothstep(p, 0.93, 0.99), fogDim = 0.26 + 0.74 * rev; L.fog.multiplyScalar(fogDim);
+    this.fog.color.copy(L.fog); this.fog.density = (1.8 / L.visibility) * (1 + 1.0 * (1 - rev)); this.scene.background = L.fog;
     this.suns.forEach((l, i) => (l.intensity = 0.52 * SUNS[i].f(L.downwell, boost))); this.amb.color.copy(L.fog); this.amb.intensity = Math.PI * (0.18 + 0.4 * L.downwell + 0.05 * boost);
     this.renderer.toneMappingExposure = L.exposure * (1 - 0.32 * boost);
-    const R = 300 * MathUtils.smoothstep(p, 0.925, 0.99); this.u.uDark.value = 0.36 * (1 - 0.5 * L.downwell); this.u.uReveal.value.set(R, 24 + 0.12 * R, 3.4, 0.9);
+    const R = 300 * MathUtils.smoothstep(p, 0.925, 0.99); this.u.uDark.value = 0.2 * (1 - 0.7 * L.downwell); this.u.uReveal.value.set(R, 24 + 0.12 * R, 3.0, 0.45);
 
     // shared uniforms: time, camera, the hero as a light source, pulse rings, glow field
     const u = this.u; u.uTime.value = time; u.uViewInv.value.copy(this.camera.matrixWorld);
-    const P = (200 + 9000 * boost) * (this.params.off.has('dark') ? 1 : 1), col = new Color(boost < 0.05 ? "#C9B4FF" : "#B8C8FF");
+    const P = 75 + 9000 * boost, col = boost < 0.05 ? this.colA : this.colB;
     u.uJellyPos.value.copy(this.jellyPos); u.uJellyCol.value.set(col.r, col.g, col.b).multiplyScalar(P * 0.00806); u.uJellyR.value = 0.8 + 1.4 * boost;
+    if (aspect !== this.lastAspect) {                                  // pulse origins depend only on the aspect: compute once, not every frame
+      this.lastAspect = aspect; this.pulseO = this.narrative.data.pulses.map((ev) => { this.narrative.camera(ev.p, this.evCam, this.evTgt); return this.narrative.jellyPosition(ev.p, aspect, this.evCam, this.evTgt, new Vector3()); });
+    }
     this.narrative.data.pulses.forEach((ev, k) => {
       const age = (p - ev.p) / 0.07, r = Math.max(0, Math.min(1.2, age)) * ev.max_radius_m, st = age > 0 && age < 1.2 ? ev.strength * Math.max(0, 1 - r / ev.max_radius_m) : 0;
-      this.narrative.camera(ev.p, this.evCam, this.evTgt); this.narrative.jellyPosition(ev.p, aspect, this.evCam, this.evTgt, this.evPos);
-      u.uPulse.value[k].set(this.evPos.x, this.evPos.y, this.evPos.z, r); u.uPulseP.value[k].set(1.6 + r * 0.05, k < 4 ? st : 0, 0, 0);
+      const o = this.pulseO[k]; u.uPulse.value[k].set(o.x, o.y, o.z, r); u.uPulseP.value[k].set(1.6 + r * 0.05, k < 4 ? st : 0, 0, 0);
     });
     this.glow.update(this.camPos, time, boost); this.env.update(this.camPos, this.frameCount === 0); this.frameCount++;
     const off = this.params.off;                                  // debug: ?off=glow,suns,amb,hero,emis
@@ -92,7 +103,7 @@ export class Engine {
       if (off.has("suns")) this.suns.forEach((l) => (l.intensity = 0)); if (off.has("amb")) this.amb.intensity = 0;
     }
     this.fwd.subVectors(this.camTgt, this.camPos).normalize(); this.trail.copy(this.fwd).multiplyScalar(m.drift * 2.2);          // the world trails the camera a little, per particle depth
-    this.particles.update(time, this.height * this.renderer.getPixelRatio(), this.camera.fov, 0.9, this.trail);
+    this.particles.update(time, this.height * this.renderer.getPixelRatio(), this.camera.fov, 0.7, this.trail);
     this.shafts.update(time, L.downwell * (0.28 + 0.72 * boost));
   }
   private frameCount = 0;

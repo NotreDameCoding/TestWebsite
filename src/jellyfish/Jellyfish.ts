@@ -22,7 +22,7 @@ const PARTS: Record<string, Part> = {
 };
 
 /** Appendage follow-through tuning (metres of tip offset at "fast" scroll speed, and the time constant of each of the two cascaded low-passes). */
-const TENT = { amp: 0.62, tau: 0.42 }, ARM = { amp: 0.42, tau: 0.26 }, V_WORLD = 13;
+const TENT = { amp: 0.7, tau: 0.40 }, TENT2 = { amp: 0.95, tau: 0.80 }, ARM = { amp: 0.5, tau: 0.25 }, ARM2 = { amp: 0.62, tau: 0.55 }, V_WORLD = 13;   // two families per appendage type: strands mix between them (independent trailing)
 const PULSE_PERIOD = 3.4;
 
 /** The hero. Bell contraction cycle + velocity-driven trailing of tentacles and oral arms (System B). Rest pose is the settled state. */
@@ -31,7 +31,8 @@ export class Jellyfish {
   readonly parts = new Map<string, Mesh>(); readonly materials: ShaderMaterial[] = [];
   /** Shared uniforms (by reference in every material). */
   private readonly uTime = { value: 0 }; private readonly uContract = { value: 0 }; private readonly uPrimary = { value: 1 }; private readonly uSwayAmt = { value: 1 }; private readonly uCalm = { value: 1 };
-  private readonly lagT = new Vector3(); private readonly lagA = new Vector3();
+  private readonly lagT = new Vector3(); private readonly lagA = new Vector3(); private readonly lagT2 = new Vector3(); private readonly lagA2 = new Vector3(); private readonly t1b = new Vector3(); private readonly a1b = new Vector3();
+  private readonly uContract2 = { value: 0 }; bob = 0; private roll = 0; private pitch = 0; private rollV = 0; private pitchV = 0; private yaw = 0;
   private readonly t1 = new Vector3(); private readonly a1 = new Vector3(); private readonly vel = new Vector3(); private readonly drive = new Vector3(); private readonly prev = new Vector3();
   private havePrev = false; private bonusPhase = 0; private halos: Mesh[] = []; private haloMat?: ShaderMaterial; contract = 0;
 
@@ -42,7 +43,7 @@ export class Jellyfish {
       const m = new ShaderMaterial({
         vertexShader: vert, fragmentShader: frag, transparent: true, depthWrite, side, defines: { MODE: mode, LAG: lag },
         uniforms: { uStrength: { value: strength }, uBase: { value: base }, uGain: j.gain, uOpacity: j.opacity, uTime: j.uTime, uContract: j.uContract, uSwayAmt: j.uSwayAmt, uCalm: j.uCalm,
-          uLag: { value: lag === 2 ? j.lagA : j.lagT }, uLen: { value: len }, uPrimary: primary ? j.uPrimary : { value: 1 },
+          uLag: { value: lag === 2 ? j.lagA : j.lagT }, uLag2: { value: lag === 2 ? j.lagA2 : j.lagT2 }, uContract2: j.uContract2, uLen: { value: len }, uPrimary: primary ? j.uPrimary : { value: 1 },
           uC0: { value: new Color(RAMP[0]) }, uC1: { value: new Color(RAMP[1]) }, uC2: { value: new Color(RAMP[2]) }, uC3: { value: new Color(RAMP[3]) }, uC4: { value: new Color(RAMP[4]) }, uPale: { value: new Color("#A8A0E8") } },
       });
       j.materials.push(m); return m;
@@ -81,28 +82,33 @@ export class Jellyfish {
    */
   animate(time: number, dt: number, pos: Vector3, speed: number, calm = 1) {
     this.uTime.value = time; this.uCalm.value = calm; this.uSwayAmt.value = 1;
-    // bell: asymmetric contraction cycle (quick power stroke, slow recovery); a faster scroll quickens it a little
-    this.bonusPhase += dt * 0.22 * Math.min(speed, 1.2) / PULSE_PERIOD; const ph = ((time / PULSE_PERIOD + this.bonusPhase) % 1 + 1) % 1;
-    const c = ph < 0.26 ? Math.sin((ph / 0.26) * Math.PI * 0.5) : Math.pow(1 - (ph - 0.26) / 0.74, 1.6); this.contract = c; this.uContract.value = c * (0.55 + 0.45 * calm);
-    // jelly world velocity (EMA) -> soft-clipped drive (<= 1) -> two cascaded low-passes per appendage family (no overshoot, settles in ~1 s)
+    // bell: asymmetric contraction cycle (quick power stroke, slow recovery) with an irregular rhythm; faster scrolling quickens it a little
+    this.bonusPhase += dt * 0.22 * Math.min(speed, 1.2) / PULSE_PERIOD;
+    const cyc = (t: number) => { const ph = ((t / PULSE_PERIOD + 0.12 * Math.sin(t * 0.37) + this.bonusPhase) % 1 + 1) % 1; return ph < 0.26 ? Math.sin((ph / 0.26) * Math.PI * 0.5) : Math.pow(1 - (ph - 0.26) / 0.74, 1.6); };
+    const c = cyc(time), amt = 0.55 + 0.45 * calm; this.contract = c; this.uContract.value = c * amt; this.uContract2.value = cyc(time - 0.55) * amt;   // the contraction wave reaches the strand tips ~0.5 s later
+    this.bob = lowpass(this.bob, 0.04 * (c - 0.3) * calm, 0.18, dt);                                                                                  // tiny recoil: the body rises on the power stroke
+    // jelly world velocity (EMA) -> soft-clipped drive (<= 1) -> cascaded low-passes per appendage family (no overshoot, settles in ~1 s)
     if (!this.havePrev || dt <= 1e-5) { this.prev.copy(pos); this.havePrev = true; } else {
       this.vel.lerp(this.drive.subVectors(pos, this.prev).divideScalar(dt), 1 - Math.exp(-dt / 0.12)); this.prev.copy(pos);
     }
     const len = this.vel.length(), k = len > 1e-6 ? Math.tanh(len / V_WORLD) / len : 0;           // |drive| = tanh(|v| / V_WORLD) <= 1
-    this.drive.copy(this.vel).multiplyScalar(-k);                                                   // trail opposite to the motion (up while descending)
+    this.drive.copy(this.vel).multiplyScalar(-k * calm);                                           // trail opposite to the motion (up while descending)
     const stage = (a: Vector3, b: Vector3, cfg: { amp: number; tau: number }) => {
       a.x = lowpass(a.x, this.drive.x * cfg.amp, cfg.tau, dt); a.y = lowpass(a.y, this.drive.y * cfg.amp, cfg.tau, dt); a.z = lowpass(a.z, this.drive.z * cfg.amp, cfg.tau, dt);
       b.x = lowpass(b.x, a.x, cfg.tau, dt); b.y = lowpass(b.y, a.y, cfg.tau, dt); b.z = lowpass(b.z, a.z, cfg.tau, dt);
     };
-    stage(this.t1, this.lagT, TENT); stage(this.a1, this.lagA, ARM);
+    stage(this.t1, this.lagT, TENT); stage(this.t1b, this.lagT2, TENT2); stage(this.a1, this.lagA, ARM); stage(this.a1b, this.lagA2, ARM2);
+    // body orientation: a damped spring (zeta 0.55, a little overshoot = follow-through) leans the bell into lateral / forward motion, plus a slow independent yaw wander
+    const tr = -Math.tanh(this.vel.x / V_WORLD) * 0.2 * calm, tp = Math.tanh(this.vel.z / V_WORLD) * 0.14 * calm, W = 3.4, Z = 0.55;
+    this.rollV += (W * W * (tr - this.roll) - 2 * Z * W * this.rollV) * dt; this.roll += this.rollV * dt;
+    this.pitchV += (W * W * (tp - this.pitch) - 2 * Z * W * this.pitchV) * dt; this.pitch += this.pitchV * dt;
+    this.yaw = 0.16 * Math.sin(time * 0.19) * calm + 0.3 * Math.tanh(this.vel.x / V_WORLD) * calm;
+    this.group.rotation.set(this.pitch + 0.025 * Math.sin(time * 0.43) * calm, this.yaw, this.roll + 0.03 * Math.sin(time * 0.31 + 1.0) * calm);
     // halos breathe with the bell; they ride the same primary multiplier
     const pr = this.uPrimary.value;
     this.halos.forEach((h, i) => { const m = h.material as ShaderMaterial; m.uniforms.uI.value = 0.30 * (pr - 0.6) * (0.8 + 0.4 * c) * this.gain.value / (1 + 0.35 * this.gain.value); });
-    // lean gently into the lateral motion (bounded, a few degrees): the body is not a rigid object
-    this.group.rotation.z = -this.lagT.x * 0.12;
-    this.group.rotation.x = this.lagT.z * 0.12;
   }
   /** Snap every inertial state to rest (frozen frames, reduced motion toggles). */
-  rest() { this.vel.set(0, 0, 0); this.t1.set(0, 0, 0); this.a1.set(0, 0, 0); this.lagT.set(0, 0, 0); this.lagA.set(0, 0, 0); this.havePrev = false; }
+  rest() { this.t1b.set(0, 0, 0); this.a1b.set(0, 0, 0); this.lagT2.set(0, 0, 0); this.lagA2.set(0, 0, 0); this.roll = this.pitch = this.rollV = this.pitchV = 0; this.vel.set(0, 0, 0); this.t1.set(0, 0, 0); this.a1.set(0, 0, 0); this.lagT.set(0, 0, 0); this.lagA.set(0, 0, 0); this.havePrev = false; }
   get trail() { return { tentacle: this.lagT, arm: this.lagA, velocity: this.vel }; }
 }

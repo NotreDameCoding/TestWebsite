@@ -91,5 +91,19 @@ Owner priorities applied: the hero is "large", not a fixed 50-60% (CLAUDE.md upd
 - Mid-descent the camera now floats well above the seabed (needed to clear the cliffs), so p 0.5-0.8 shows few silhouettes; consistent with the dark pre-illumination brief but can be opened up.
 - Bell contraction also gently draws the strands; the whole-jelly bob/swim translate was deliberately NOT added.
 
+## Iteration 3 — movement, fluidity and environment (2026-11-29)  [built, awaiting owner approval]
+Owner feedback: too much forward travel, jelly feels like an object on a path, choppy scrolling, camera clips the upper structure at the start, far too many white specks, background too visible, jelly too static.
+
+**Causes found and fixes**
+- *Forward travel*: the camera path went ~1:1 forward/down and the terraces forced long forward glides. New path (`CAMERA_KEYS`, authored as p/x/y/z/yaw/pitch in `narrative.py`): it hugs each seabed drop (about 30 m down for 6 m forward, z chosen from the terrain profile), sways laterally across the terraces and looks off-axis (yaw +-10-22 deg) so the unavoidable forward travel reads as lateral drift. `tools/path_clearance.py` checks camera (>= 4 m) and hero incl. tentacles (>= 2 m) against the seabed along the whole path: PASS.
+- *Camera collision at the start*: the opening camera sat inside/against the grotto roof and lip. It now sits between lip and roof (z -1.8) and the lip reads as a framing foreground silhouette. The geometry was not hidden or removed. (The lip is still the brightest environment object in the opening; can be dimmed further.)
+- *Choppiness (CPU side)*: (1) per-key smoothstep easing made camera speed pulse at every key: replaced with uniform Catmull-Rom (rests are explicit duplicate keys); (2) per-frame allocations (Color parsing from strings, Vector3s, pulse-origin recomputation) caused GC hitches: removed; (3) `scrollHeight` read every frame forced layout: cached. (GPU side, unmeasurable here): the world fragment shader loops 32 emitters per pixel and the tier ran at DPR 2 + MSAA 4 + 36k particles, so I cut glow emitters 32->20 (med 16, low 12), DPR cap 2 -> 1.75, particles 36k -> 2.6k, and added an adaptive resolution governor (0.55-1.0x pixel ratio from frame time, hysteresis + cooldown; the HUD shows the live dpr). Motion is never traded for pixels.
+- *Physical movement*: the hero now leads (camera lag up to 1.3 m, relaxed automatically so the hero never leaves the frame box). Body leans into lateral/forward motion with a damped spring (small overshoot), slow independent yaw wander, tiny recoil bob on each bell stroke. Two trailing families per appendage type (fast and slow time constants) mixed per strand, so strands lag independently; the bell stroke travels down the strands with a delay; irregular bell rhythm; stronger contraction (22%).
+- *Particles*: 36k -> 2.6k (high), 1.8k (med), 0.9k (low); smaller, power-law brightness (most almost invisible), drifting in patchy clouds, a few amber.
+- *Darkness*: `uDark` 0.2 x (1 - 0.7 x downwell), fog colour x0.26 and 2x density until the reveal, jelly light 75 (was 200) and a smaller pool, world glow limited by a soft limiter. The finale reveal is unchanged.
+Previews: `docs/renders/refine/` (regenerated) and the interactive artifact (same URL, updated).
+
+**For the owner to judge**: down/left/right dominance, momentum, scroll fluidity on real hardware (HUD fps/dpr), camera clearance, particle restraint, darkness, jelly liveliness.
+
 ### Exact next action
-**Wait for the owner to review the previews and approve (or request changes). Do NOT start Phase 6** until they do.
+**Wait for the owner to review and approve. Do NOT start Phase 6.**

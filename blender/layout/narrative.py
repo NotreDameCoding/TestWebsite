@@ -36,23 +36,46 @@ CHAPTERS = [
 ]
 
 # --- Camera keys ------------------------------------------------------------
-# (p, camera position, look target). Authored against the terrain profile in
-# blockout.py: the camera stays 8-14 m above the local floor.
-# Refined directive: keys at 0.14-0.88 were lifted (5-16 m) so the camera clears the shelf/trench cliffs (it previously clipped into terrain around p 0.19, 0.5-0.6, 0.75-0.85; found by the full-descent preview).
-CAMERA_KEYS = [
-    (0.00, (0.0,   -3.0,   0.0), (0.6,  10.0,  -2.0)),
-    (0.03, (0.0,   -1.5,  -0.4), (0.6,  12.0,  -2.8)),
-    (0.14, (0.6,    8.0,    2.1), (0.0,   19.0,   -3.9)),
-    (0.24, (-2.5,   17.0,   -4.9), (-1.0,   28.0,  -10.9)),
-    (0.34, (0.5,   26.0,  -26.9), (-0.5,   38.0,  -33.9)),
-    (0.43, (2.0,   33.0,  -33.4), (-1.0,   45.0,  -37.4)),
-    (0.54, (0.0,   47.0,  -35.9), (0.0,   58.0,  -44.9)),
-    (0.64, (-1.5,   61.0,  -49.5), (0.5,   73.0,  -54.5)),
-    (0.76, (0.0,   76.0,  -65.7), (0.0,   88.0,  -77.7)),
-    (0.88, (0.0,   90.0,  -72.5), (0.0,  103.0,  -76.0)),
-    (0.97, (0.0,   94.0, -90.0), (0.0, 110.0, -93.5)),
-    (1.00, (0.0,   93.0, -89.5), (0.0, 110.0, -93.0)),
+# Iteration 3 (owner: "predominantly vertical and lateral, forward minimal"): the path is authored as (p, x, y, z, yaw, pitch) and
+# converted to (position, look target).  The camera DROPS where the seabed drops (cliffs at y 14-22, 51-60, 83-93), SWAYS sideways across
+# the terraces, and looks off-axis (yaw +-10-25 deg) so the unavoidable forward travel reads as lateral drift past the canyon walls instead of a
+# tunnel ride.  Uniform Catmull-Rom (no per-key easing, which made the speed pulse); chapter rests are explicit duplicate keys.
+# Clearance (camera and hero >= 6 m above the seabed, incl. look-ahead) is checked by tools/path_clearance.py.
+import math as _m
+def _key(p, x, y, z, yaw, pitch, reach=12.0):
+    cy, sy, cp, sp = _m.cos(_m.radians(yaw)), _m.sin(_m.radians(yaw)), _m.cos(_m.radians(pitch)), _m.sin(_m.radians(pitch))
+    return (p, (x, y, z), (round(x + reach * sy * cp, 2), round(y + reach * cy * cp, 2), round(z + reach * sp, 2)))
+
+_PATH = [
+    # p      x      y      z    yaw  pitch     (z is chosen from the seabed profile: z >= floor(y - 2) + 5 so the camera hugs each drop)
+    (0.000,  0.0,  -3.0,  -1.8,   6,  -2),    # opening: suspended in the twilight, well below the grotto roof
+    (0.050,  0.4,  -2.4,  -2.2,   8,  -3),    # (hold: the jelly floats, nothing travels)
+    (0.100, -0.8,   3.5,  -4.6,   2,  -8),    # initiation: it commits, drifting left
+    (0.160, -2.4,  12.5,  -5.0, -10, -12),    # lining up with the shelf edge
+    (0.215, -3.6,  16.4,  -6.5, -14, -16),    # over the lip
+    (0.250, -3.4,  18.6, -14.5, -14, -16),    # the drop: ~30 m down for ~6 m forward
+    (0.285, -2.8,  20.4, -26.0,  -8, -14),
+    (0.325, -0.4,  22.2, -34.0,   6, -10),
+    (0.365,  2.2,  24.5, -36.5,  14,  -7),    # lands on the coral terrace, swings right
+    (0.405,  5.0,  28.0, -37.0,  22,  -5),
+    (0.430,  5.6,  30.0, -37.0,  20,  -5),    # craft rest
+    (0.460,  5.0,  32.5, -37.0,  14,  -5),
+    (0.520,  0.0,  38.5, -37.0, -14,  -6),    # sways back left
+    (0.570, -3.4,  44.5, -37.5, -22,  -8),
+    (0.615, -3.0,  50.0, -38.0, -10, -10),    # approaches the trench wall
+    (0.650, -2.2,  54.8, -45.5,  -6, -14),
+    (0.680, -1.0,  57.4, -54.5,   0, -16),    # drops into the basalt trench
+    (0.705,  0.2,  59.4, -61.5,   8, -10),
+    (0.735,  1.6,  62.0, -65.0,  16,  -6),    # (technology rest region)
+    (0.790,  2.0,  68.5, -65.5,  -6,  -6),    # glides along the trench
+    (0.835,  0.0,  78.0, -66.0, -14,  -8),
+    (0.875, -1.0,  84.5, -69.0,  -8, -12),    # over the basin lip
+    (0.905, -0.8,  88.2, -75.0,  -2, -14),
+    (0.935, -0.3,  91.2, -86.0,   0, -10),    # drops into the abyssal basin
+    (0.965,  0.0,  94.5, -90.5,   0,  -4),
+    (1.000,  0.0,  95.0, -90.5,   0,  -4),    # final suspension (illumination)
 ]
+CAMERA_KEYS = [_key(*k) for k in _PATH]
 
 # --- Jellyfish framing --------------------------------------------------------
 # (p, ndc_x, ndc_y, distance_m). ndc in [-1, 1] of the 16:9 frame, measured at
@@ -119,7 +142,6 @@ def _sample(keys, idx, p):
     p = max(ps[0], min(ps[-1], p))
     i = max(0, min(len(keys) - 2, next((j for j in range(len(ps) - 1) if ps[j] <= p <= ps[j + 1]), len(ps) - 2)))
     t = (p - ps[i]) / max(1e-9, ps[i + 1] - ps[i])
-    t = t * t * (3 - 2 * t)  # ease between keys so rests are calm
     g = lambda j: keys[max(0, min(len(keys) - 1, j))][idx]
     return _catmull(g(i - 1), g(i), g(i + 1), g(i + 2), t)
 

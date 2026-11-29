@@ -15,15 +15,17 @@ const smooth01 = (t: number) => t * t * (3 - 2 * t);
 const cr = (a: number, b: number, c: number, d: number, t: number) =>
   0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (-a + 3 * b - 3 * c + d) * t * t * t);
 
+const _f = new Vector3(), _r = new Vector3(), _u = new Vector3(), _UP = new Vector3(0, 1, 0);
 export class Narrative {
-  constructor(public data: NarrativeData) {}
+  private lightCols: Color[]; private ls: LightState = { downwell: 0, fog: new Color(), visibility: 1, exposure: 1, boost: 0 };
+  constructor(public data: NarrativeData) { this.lightCols = data.light.map((k) => new Color(k[2])); }
   static async load(url = asset("narrative.json")): Promise<Narrative> { return new Narrative(await (await fetch(url)).json()); }
 
   private sampleKeys(idx: 1 | 2, p: number): number[] {
     const keys = this.data.camera; p = MathUtils.clamp(p, keys[0][0], keys[keys.length - 1][0]);
     let i = keys.length - 2;
     for (let j = 0; j < keys.length - 1; j++) if (keys[j][0] <= p && p <= keys[j + 1][0]) { i = j; break; }
-    const t = smooth01((p - keys[i][0]) / Math.max(1e-9, keys[i + 1][0] - keys[i][0]));
+    const t = (p - keys[i][0]) / Math.max(1e-9, keys[i + 1][0] - keys[i][0]);      // uniform Catmull-Rom: continuous velocity, no per-key stop-and-go
     const g = (j: number) => keys[Math.max(0, Math.min(keys.length - 1, j))][idx] as number[];
     return [0, 1, 2].map((c) => cr(g(i - 1)[c], g(i)[c], g(i + 1)[c], g(i + 2)[c], t));
   }
@@ -44,15 +46,16 @@ export class Narrative {
     let { nx, ny, d } = this.jellyFrame(p); const portrait = aspect < 0.8;
     if (portrait) [nx, ny] = this.data.portrait_jelly_ndc;
     const fov = MathUtils.degToRad(portrait ? 52 : this.data.fov), hh = d * Math.tan(fov / 2), hw = hh * aspect;
-    const f = new Vector3().subVectors(camTgt, camPos).normalize(), r = new Vector3().crossVectors(f, new Vector3(0, 1, 0)).normalize(), u = new Vector3().crossVectors(r, f);
+    const f = _f.subVectors(camTgt, camPos).normalize(), r = _r.crossVectors(f, _UP).normalize(), u = _u.crossVectors(r, f);
     return out.copy(camPos).addScaledVector(f, d).addScaledVector(r, nx * hw).addScaledVector(u, ny * hh);
   }
+  /** Allocation-free: the returned object is reused every call (copy what you keep). */
   light(p: number): LightState {
     const k = this.data.light; p = MathUtils.clamp(p, k[0][0], k[k.length - 1][0]); let i = k.length - 2;
     for (let j = 0; j < k.length - 1; j++) if (k[j][0] <= p && p <= k[j + 1][0]) { i = j; break; }
-    const t = (p - k[i][0]) / Math.max(1e-9, k[i + 1][0] - k[i][0]), a = k[i], b = k[i + 1];
-    const fog = new Color(a[2]).lerp(new Color(b[2]), t);
-    return { downwell: MathUtils.lerp(a[1], b[1], t), fog, visibility: MathUtils.lerp(a[3], b[3], t), exposure: MathUtils.lerp(a[4], b[4], t), boost: MathUtils.smoothstep(p, 0.90, 0.97) };
+    const t = (p - k[i][0]) / Math.max(1e-9, k[i + 1][0] - k[i][0]), a = k[i], b = k[i + 1], o = this.ls;
+    o.fog.copy(this.lightCols[i]).lerp(this.lightCols[i + 1], t); o.downwell = MathUtils.lerp(a[1], b[1], t); o.visibility = MathUtils.lerp(a[3], b[3], t);
+    o.exposure = MathUtils.lerp(a[4], b[4], t); o.boost = MathUtils.smoothstep(p, 0.90, 0.97); return o;
   }
   chapterAt(p: number): Chapter { return this.data.chapters.find((c) => p >= c.p_range[0] && p <= c.p_range[1]) ?? this.data.chapters[this.data.chapters.length - 1]; }
 }

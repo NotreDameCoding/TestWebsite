@@ -11,7 +11,7 @@ export class Particles {
     for (let i = 0; i < count; i++) { pos[i * 3] = (r() - 0.5) * box.x; pos[i * 3 + 1] = (r() - 0.5) * box.y; pos[i * 3 + 2] = (r() - 0.5) * box.z; seed[i] = r(); }
     g.setAttribute("position", new BufferAttribute(pos, 3)); g.setAttribute("aSeed", new BufferAttribute(seed, 1));
     this.mat = new ShaderMaterial({ vertexShader: vert, fragmentShader: frag, transparent: true, depthWrite: false, blending: AdditiveBlending,
-      uniforms: { uTime: { value: 0 }, uBox: { value: box }, uSize: { value: 0.03 }, uScale: { value: 800 }, uDown: { value: 1 }, uGain: { value: 1 }, uTrail: { value: new Vector3() } } });
+      uniforms: { uTime: { value: 0 }, uBox: { value: box }, uSize: { value: 0.016 }, uScale: { value: 800 }, uDown: { value: 1 }, uGain: { value: 1 }, uTrail: { value: new Vector3() } } });
     this.points = new Points(g, this.mat); this.points.frustumCulled = false; this.points.renderOrder = 30;
   }
   update(time: number, viewportH: number, fovDeg: number, gain: number, trail?: Vector3) {
