@@ -64,7 +64,7 @@
 
 ### Decisions resolved after review (BLUEPRINT §9)
 - D1: old game files **deleted**.
-- D2: owner **Blake Westin**, **no work or projects section**, contact **by email**. The address to publish is **still needed** (ask before Phase 7, and never assume one).
+- D2: owner **Blake Westin**, **no work or projects section**, contact **by email** at Blakewestin1f@gmail.com (owner-approved for the site).
 - D3: **GitHub Pages** via GitHub Actions (Phase 9). The owner must set Pages Source to "GitHub Actions".
 - D4: personal cloud environment **"TestWebsite"** created (same network as Default, `NotreDameCoding/TestWebsite` attached). Its setup script installs blender, python3-numpy, libegl1, libgl1-mesa-dri, libegl-mesa0 and playwright==1.63.0 (pip). Future sessions should start on it.
 - D5: the owner will check real-hardware FPS after Phases 5, 6 and 9.

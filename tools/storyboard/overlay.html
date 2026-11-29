@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en" data-slot="{{SLOT}}" data-layout="{{LAYOUT}}" data-contact="{{CONTACT}}">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "Fraunces"; src: url("{{FONTS}}/fraunces/files/fraunces-latin-full-normal.woff2") format("woff2-variations"); font-weight: 100 900; }
+  @font-face { font-family: "Hanken Grotesk"; src: url("{{FONTS}}/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2") format("woff2-variations"); font-weight: 100 900; }
+
+  /* ---- design tokens (mirrors docs/VISUAL_ARCHITECTURE.md §2) ---- */
+  :root {
+    --abyss: #020812; --midnight: #06152B; --navy: #0A2140; --teal: #2D6A72;
+    --glow-cyan: #7DF9F0; --glow-seafoam: #9CFFC4; --glow-violet: #9A8CFF; --glow-amber: #FFB45E;
+    --text: #DCEFF2; --text-dim: rgba(220, 239, 242, 0.70);
+    --display: "Fraunces", serif; --body: "Hanken Grotesk", system-ui, sans-serif;
+    --gutter: clamp(16px, 5vw, 88px);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; background: var(--abyss); color: var(--text); }
+  body { font-family: var(--body); overflow: hidden; position: relative;
+         background: url("{{IMG}}") center / cover no-repeat; }
+
+  nav { position: absolute; inset: 0 0 auto 0; display: flex; align-items: baseline; justify-content: space-between;
+        padding: 28px var(--gutter); }
+  .mark { font-family: var(--display); font-variation-settings: "SOFT" 100, "WONK" 0, "opsz" 36; font-weight: 420;
+          font-size: 19px; letter-spacing: 0.005em; color: var(--text); }
+  .links { display: flex; gap: 32px; font-size: 14.5px; font-weight: 450; color: var(--text-dim); }
+  .links a { color: inherit; text-decoration: none; }
+  .links a.contact { color: var(--text); }
+
+  /* depth gauge: real information (scroll position expressed as depth), not decoration */
+  .gauge { position: absolute; right: calc(var(--gutter) * 0.5); top: 22vh; bottom: 22vh; width: 1px;
+           background: linear-gradient(to bottom, rgba(125,249,240,.0), rgba(125,249,240,.35) 12%, rgba(125,249,240,.35) 88%, rgba(125,249,240,0)); }
+  .gauge i { position: absolute; left: -2px; width: 5px; height: 5px; border-radius: 50%; background: var(--glow-cyan);
+             box-shadow: 0 0 10px var(--glow-cyan); top: {{GAUGE}}%; }
+  .gauge span { position: absolute; right: 14px; top: calc({{GAUGE}}% - 8px); white-space: nowrap; font-size: 12.5px;
+                font-variant-numeric: tabular-nums; color: var(--text-dim); }
+
+  .copy { position: absolute; width: min(38vw, 620px); }
+  h1 { max-width: 9.5em; }
+  h1 { font-family: var(--display); font-variation-settings: "SOFT" 100, "WONK" 0, "opsz" 144; font-weight: 300;
+       font-size: clamp(40px, 4.6vw, 84px); line-height: 1.02; letter-spacing: -0.012em; text-wrap: balance; }
+  p.dek { margin-top: 0.9em; font-size: clamp(17px, 1.35vw, 22px); line-height: 1.5; color: var(--text-dim);
+          max-width: 24em; font-weight: 400; text-wrap: pretty; }
+
+  [data-slot="left"]  .copy { left: var(--gutter); top: 30vh; }
+  [data-slot="right"] .copy { right: calc(var(--gutter) * 1.4); top: 26vh; }
+  [data-slot="none"]  .copy { display: none; }
+  [data-slot="bottom-center"] .copy { left: 50%; transform: translateX(-50%); bottom: 9vh; text-align: center; width: min(60vw, 820px); }
+  [data-slot="bottom-center"] h1 { max-width: none; }
+  [data-slot="bottom-center"] h1 { font-size: clamp(36px, 3.6vw, 64px); }
+  [data-slot="bottom-center"] p.dek { margin-inline: auto; }
+
+  .cta { display: none; margin-top: 1.6em; gap: 14px; justify-content: center; align-items: center; }
+  [data-contact="1"] .cta { display: flex; }
+  .cta a.primary { font-size: 16px; font-weight: 500; color: var(--abyss); background: var(--glow-cyan); text-decoration: none;
+                   padding: 13px 26px; border-radius: 999px; box-shadow: 0 0 32px rgba(125,249,240,.28); }
+  .cta button { font: inherit; font-size: 15px; color: var(--text-dim); background: none; border: 1px solid rgba(220,239,242,.25);
+                padding: 12px 20px; border-radius: 999px; }
+
+  /* portrait: jellyfish sits centred high; copy moves to the lower third over a soft local scrim */
+  [data-layout="portrait"] .links { display: none; }
+  [data-layout="portrait"] nav { padding: 20px 20px; }
+  [data-layout="portrait"] .gauge { display: none; }
+  [data-layout="portrait"] .copy { left: 20px; right: 20px; top: auto; bottom: 7vh; transform: none; width: auto; text-align: left; }
+  [data-layout="portrait"][data-slot="bottom-center"] .copy { text-align: center; }
+  [data-layout="portrait"] h1 { font-size: 34px; }
+  [data-layout="portrait"] p.dek { font-size: 16px; }
+  [data-layout="portrait"]::after { content: ""; position: absolute; inset: auto 0 0 0; height: 42vh; pointer-events: none;
+    background: linear-gradient(to top, rgba(2,8,18,.78), rgba(2,8,18,0)); }
+  [data-layout="portrait"] .copy { z-index: 2; }
+  .menu { display: none; font-size: 15px; color: var(--text-dim); }
+  [data-layout="portrait"] .menu { display: block; }
+</style>
+</head>
+<body>
+  <nav><span class="mark">Blake Westin</span>
+    <span class="links"><a>Craft</a><a>Technology</a><a class="contact">Contact</a></span><span class="menu">Menu</span></nav>
+  <div class="gauge"><i></i><span>{{DEPTH}}</span></div>
+  <section class="copy">
+    <h1>{{H1}}</h1>
+    <p class="dek">{{DEK}}</p>
+    <div class="cta"><a class="primary">Email Blake</a><button>Copy address</button></div>
+  </section>
+</body>
+</html>

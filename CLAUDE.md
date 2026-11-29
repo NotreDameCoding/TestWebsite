@@ -2,7 +2,7 @@
 
 An immersive 3D underwater site for **Blake Westin**. It shows **no work or projects section**: the site itself is the showcase, and the only call to action is contact **by email**. An original, Blender-modelled bioluminescent jellyfish anchors a continuous scroll-driven descent through a Blender-built ecosystem, rendered in Three.js and choreographed with GSAP ScrollTrigger.
 
-The full technical plan is in `docs/BLUEPRINT.md`. Phase status and the next action are in `PROJECT_PROGRESS.md`.
+The full technical plan is in `docs/BLUEPRINT.md`, and the visual plan (tokens, zones, camera, lighting, budgets) is in `docs/VISUAL_ARCHITECTURE.md`. Phase status and the next action are in `PROJECT_PROGRESS.md`.
 
 ## Start of every session / phase (mandatory)
 1. Read this file, then `PROJECT_PROGRESS.md`, then the relevant parts of `docs/BLUEPRINT.md` (and `docs/VISUAL_ARCHITECTURE.md` once it exists).
@@ -21,7 +21,9 @@ The full technical plan is in `docs/BLUEPRINT.md`. Phase status and the next act
 ## Non-negotiable creative rules
 - The jellyfish is the **only** marine animal, so no fish, sharks, turtles or anything else. It stays the central subject in every chapter.
 - Jellyfish design: about 65% deep-sea and 35% moon jelly. Bell diameter:height about 2.2:1, 12–16 marginal lobes, 4 gonads, radial and ring canals, manubrium, 4 frilled oral arms (1.2–1.6× bell diameter), 12–18 tapered tentacles (1.5–2× bell diameter).
-- **No anatomy close-ups**, no underside or inside inspection shots, no zoom into internals. The camera keeps a viewing distance that shows the whole organism in its environment.
+- **No anatomy close-ups**, no underside or inside inspection shots, no zoom into internals. The whole organism always stays in frame.
+- **Jellyfish scale (owner direction):** it fills **about 40–60% of screen height** from the opening through Technology (about 5–5.8 m from the camera), then eases to about 32% for the finale. The source of truth is `blender/layout/narrative.py` `JELLY_KEYS`.
+- **Owner references** (described in `docs/VISUAL_ARCHITECTURE.md` §1; images are local only in `.build/refs/` because they are third-party): heavy influence from the grotto background (dark framing silhouettes, light shafts, V-canyon, speckled bioluminescence, marine snow, rare amber specks). Light influence from the jellyfish reference (ruffled bell, speckled photophores, fine fringe, warm core). Not its rainbow palette.
 - Palette: deep navy, midnight blue, muted teal, cyan, with sparse, intentional bioluminescent accents. Lighting creates hierarchy, and brightness is never uniform.
 - No excessive bloom, no visual noise, no generic templates or stock imagery, no primitives standing in for real geometry, no obvious procedural repetition.
 - Required copy (verbatim):
@@ -33,7 +35,7 @@ The full technical plan is in `docs/BLUEPRINT.md`. Phase status and the next act
 ## Architecture decisions (see BLUEPRINT §2 for reasoning)
 - **Vite + TypeScript + vanilla Three.js (WebGL2)**, without React Three Fiber (decided). GSAP 3 + ScrollTrigger.
 - **Hosting: GitHub Pages** through a GitHub Actions workflow (set Vite `base` to the repository path). The owner enables Pages with Source set to "GitHub Actions".
-- Navigation covers the narrative chapters plus Contact. Contact is a `mailto:` link plus a copy-address button. **Never publish an email address the owner has not explicitly given for the site.**
+- Navigation covers the narrative chapters plus Contact. Contact email (owner-approved for publication): **Blakewestin1f@gmail.com**, as a `mailto:` link plus a copy-address button. Publish no other personal details.
 - **Native scroll only.** Never lock or hijack it. Lenis is optional and only if it proves its worth in Phase 7, wired through `gsap.ticker`. It is never enabled under reduced motion.
 - **One persistent fixed canvas, one render loop (`setAnimationLoop` + `THREE.Timer`), one source of time.** Scene state is a pure function of `(time, scrollProgress, pointer)`, so reverse scrolling and freeze-frames work.
 - **Additive animation blend stack**: jellyfish behaviours (pulse, drift, cursor, scroll) write deltas into shared accumulators and never overwrite each other. Cursor input is damped and proximity- and velocity-based, and the jellyfish **never follows** the cursor.
