@@ -8,30 +8,19 @@ import math
 from mathutils import Vector
 from common import smooth as ss, fbm, ridged, clamp01
 
-X_MIN, X_MAX, Y_MIN, Y_MAX = -72.0, 72.0, -24.0, 240.0
+X_MIN, X_MAX, Y_MIN, Y_MAX = -72.0, 72.0, -24.0, 72.0
 CHUNK = 24.0
+BOTTOM = -100.0
 
 def floor_z(y):
-    z = -9.0 - 1.5 * ss(4, 14, y)
-    z -= 33.5 * ss(13.5, 22.0, y)
-    z -= 4.0 * ss(22, 52, y)
-    z -= 24.0 * ss(51, 60, y)
-    z -= 4.0 * ss(60, 84, y)
-    z -= 24.0 * ss(83, 93, y)
-    return z
+    return BOTTOM                                   # V2 "shaft": no ledge or terrace anywhere; the only floor is the basin at the very bottom
 
 def walls(x, y):
+    """V-shaped canyon: side walls (x about 14..30) and a back wall (y about 30..46) rise from the basin to above the surface (z > 0)."""
     h = 0.0
-    h += 16.0 * ss(11, 26, abs(x)) * ss(-30, -6, y) * (1 - ss(14, 30, y))
-    h += 6.0 * ss(32, 48, abs(x)) * (1 - ss(10, 20, y))
-    band = ss(8, 16, y) * (1 - ss(50, 60, y))
-    h += 38.0 * ss(-8.5, -16.0, x) * band
-    h += 22.0 * ss(12.0, 22.0, x) * band
-    tband = ss(52, 60, y) * (1 - ss(84, 92, y))
-    h += 34.0 * ss(15.0, 24.0, abs(x)) * tband
-    bband = ss(88, 100, y)
-    h += 26.0 * ss(48.0, 70.0, abs(x)) * bband
-    h += 40.0 * ss(205.0, 235.0, y)
+    h += 122.0 * ss(14.0, 31.0, abs(x))
+    h += 122.0 * ss(30.0, 46.0, y)
+    h += 122.0 * ss(-12.0, -24.0, y)                # closed behind the camera
     return h
 
 def terrain_height(x, y):

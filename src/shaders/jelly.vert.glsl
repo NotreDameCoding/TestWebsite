@@ -3,7 +3,7 @@
 //   LAG 0 = bell / glow parts, 1 = tentacles + strands, 2 = oral arms + manubrium
 uniform float uTime; uniform float uContract; uniform float uContract2; uniform vec3 uLag; uniform vec3 uLag2; uniform float uLen; uniform float uSwayAmt; uniform float uCalm;
 attribute vec4 color; attribute float _radial; attribute float _inner; attribute float _s; attribute float _strand;
-varying vec3 vN; varying vec3 vV; varying vec4 vCol; varying float vR; varying float vIn; varying float vS; varying vec3 vP;
+varying vec3 vN; varying vec3 vV; varying vec4 vCol; varying float vR; varying float vIn; varying float vS; varying vec3 vP; varying float vSt;
 float hash11(float n) { return fract(sin(n * 127.1 + 31.7) * 43758.5453); }
 void main() {
   vec3 p = position; vec3 n = normal;
@@ -36,6 +36,6 @@ void main() {
 #endif
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   vN = normalize(normalMatrix * n); vV = normalize(-mv.xyz);
-  vCol = color; vR = _radial; vIn = _inner; vS = _s; vP = p;
+  vCol = color; vR = _radial; vIn = _inner; vS = _s; vP = position; vSt = _strand;
   gl_Position = projectionMatrix * mv;
 }

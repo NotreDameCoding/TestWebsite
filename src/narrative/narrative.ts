@@ -11,6 +11,7 @@ export interface NarrativeData {
 }
 export interface LightState { downwell: number; fog: Color; visibility: number; exposure: number; boost: number; }
 
+export const FINALE_P = [0.86, 0.90, 0.945];
 const smooth01 = (t: number) => t * t * (3 - 2 * t);
 const cr = (a: number, b: number, c: number, d: number, t: number) =>
   0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (-a + 3 * b - 3 * c + d) * t * t * t);
@@ -55,7 +56,17 @@ export class Narrative {
     for (let j = 0; j < k.length - 1; j++) if (k[j][0] <= p && p <= k[j + 1][0]) { i = j; break; }
     const t = (p - k[i][0]) / Math.max(1e-9, k[i + 1][0] - k[i][0]), a = k[i], b = k[i + 1], o = this.ls;
     o.fog.copy(this.lightCols[i]).lerp(this.lightCols[i + 1], t); o.downwell = MathUtils.lerp(a[1], b[1], t); o.visibility = MathUtils.lerp(a[3], b[3], t);
-    o.exposure = MathUtils.lerp(a[4], b[4], t); o.boost = MathUtils.smoothstep(p, 0.90, 0.97); return o;
+    o.exposure = MathUtils.lerp(a[4], b[4], t); o.boost = MathUtils.smoothstep(p, 0.86, 0.96); return o;
+  }
+  /** The three illumination strokes (pure function of p, so scrolling back un-reveals): bell contraction, hero flash, reveal radius (m). */
+  finale(p: number, out: { bell: number; flash: number; reveal: number; gate: number } = { bell: 0, flash: 0, reveal: 0, gate: 0 }) {
+    const S = MathUtils.smoothstep; let bell = 0, flash = 0;
+    for (const pk of FINALE_P) {
+      const u = (p - pk) / 0.03; if (u > 0 && u < 1) bell = Math.max(bell, u < 0.35 ? Math.sin((u / 0.35) * Math.PI * 0.5) : Math.pow(1 - (u - 0.35) / 0.65, 1.6));
+      const w = (p - pk - 0.009) / 0.013; flash += Math.exp(-w * w);
+    }
+    out.bell = bell; out.flash = flash; out.gate = S(p, 0.82, 0.85);
+    out.reveal = 60 * S(p, 0.86, 0.89) + 80 * S(p, 0.90, 0.93) + 160 * S(p, 0.945, 0.98); return out;
   }
   chapterAt(p: number): Chapter { return this.data.chapters.find((c) => p >= c.p_range[0] && p <= c.p_range[1]) ?? this.data.chapters[this.data.chapters.length - 1]; }
 }

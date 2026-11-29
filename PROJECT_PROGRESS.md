@@ -105,5 +105,13 @@ Previews: `docs/renders/refine/` (regenerated) and the interactive artifact (sam
 
 **For the owner to judge**: down/left/right dominance, momentum, scroll fluidity on real hardware (HUD fps/dpr), camera clearance, particle restraint, darkness, jelly liveliness.
 
+## Descent V2 "The Shaft" (2026-11-29)  [built, awaiting owner approval]
+Owner brief (redefined in `docs/DESCENT_V2.md`): redo the environment; the hero only goes down (slight x), no floor until the bottom; land un-illuminated then illuminate with pulses; fast fall; pulses x1.7; each pulse gives a little light; more detailed / bioluminescent / reference-accurate hero; a cooler final environment like the reference; luminescence must not be white specks; compare with the blueprint.
+- World rebuilt: new terrain profile (V-canyon, floor only at z -100), `compose_v2.py` (1,611 instances, 2,697 emitters: wall cliffs, glowing wall gardens, creatures scaled up and kept out of the sight line, cool reef cove, arch). Budgets PASS (about 23 draw calls, under 1 M triangles estimated, 1.3 M measured at one frame before the LOD tightening).
+- Camera path is a fall; finale = three bell strokes with rings and a 60/140/300 m reveal; hero light flashes; bell contraction scripted by p during the finale (reversible).
+- Hero: coloured speckled photophores, ribs, beaded orange margin band, glittering core, orange beads on arms, travelling light pulses; pulse period 3.4 -> 2.0 s; trailing amplitude raised for the fast fall.
+- Blueprint comparison: `docs/BLUEPRINT.md` section 5 and `docs/VISUAL_ARCHITECTURE.md` updated (shaft layout, deviations listed: no mid-descent pulses, 2.6 k particles, no scroll rests during the fall so Phase 7 must time the copy to p windows). Everything else (stack, budgets, reduced-motion tiers, hosting, copy, contact) still matches. Reduced motion now also slows the bell to a gentle breathing.
+- Known gaps: the opening grotto mouth is mostly dark silhouettes; fauna moon-jelly rings still read pale; the cove is a first pass (dense reef + arch) and can be made richer; real-GPU FPS unmeasured.
+
 ### Exact next action
 **Wait for the owner to review and approve. Do NOT start Phase 6.**

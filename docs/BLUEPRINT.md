@@ -183,18 +183,19 @@ Conventions:
 
 ## 5. Scene and camera architecture
 
-### World layout (detailed in Phase 2)
-The world is a **descending corridor**, not a diorama. The camera follows a gently curving path downward and forward through about 5 zones, matching the narrative chapters:
+### World layout (revised by Descent V2, see `docs/DESCENT_V2.md`)
+The world is a **single vertical shaft** (a V-canyon open to the surface), not a diorama and no longer a forward-moving corridor. The camera and the hero fall about 90 m (-z) with a slow +-3 m sway in x and about 7 m of forward drift. There is **no floor until the basin at the bottom** (z -100). The copy stays in the same five chapters:
 
-| Chapter | Zone | Copy | Light character |
+| Chapter | Depth band | Copy | Light character |
 |---|---|---|---|
-| 0 Opening | Upper twilight: open water above a rocky shelf edge | "Quality you can feel. Websites that move like they're alive." | Faint cool light from above, jellyfish as the key light |
-| 1 Descent | Shelf wall and first coral gardens | (transition) | Light from above fades. First steady glow organisms appear. |
-| 2 Craft | Coral forest and glowing flora, mid depth | "Effects you'll find nowhere else. Not a template. Not a plugin. Built by hand." | Pulsing flora, first spatial pulse from the jellyfish |
-| 3 Tech | Basalt pillars and trench walls | "60 frames a second. Custom shaders. Real 3D objects. Runs in your browser." | Sparse, high-contrast pools of light |
-| 4 Abyss floor / Finale | Abyssal plain with a vast, partly hidden formation | "Got something ambitious in mind? You made it to the bottom. Let's talk." + contact CTA | Final pulse lights the whole basin |
+| 0 Opening | Surface: the grotto mouth, hanging branches, light shafts | "Quality you can feel. Websites that move like they're alive." | Faint cool light from above, the jellyfish as the key light |
+| 1 Descent | Upper shaft: rock walls, fast fall, colourful comb jellies and moon jellies | (transition) | Surface light fades quickly with depth |
+| 2 Craft | Mid shaft: glowing wall corals and fronds (blue-white), crown jellies | "Effects you'll find nowhere else. Not a template. Not a plugin. Built by hand." | Selective coloured light, each bell stroke lights its surroundings a little |
+| 3 Tech | Deep shaft: dark walls, siphonophores, glass squid | "60 frames a second. Custom shaders. Real 3D objects. Runs in your browser." | Almost black, sparse coloured accents |
+| 4 Cove / Finale | The basin: a cool glowing reef cove under the back wall, an ancient arch | "Got something ambitious in mind? You made it to the bottom. Let's talk." + contact CTA | The hero lands un-illuminated, then three bell strokes reveal the cove in three surges |
 
 There is **no work or projects section**. The five chapters above are the whole site. Navigation targets are the chapters plus **Contact**, which is a `mailto:` link with a copy-address button as a fallback for visitors without a mail client.
+Deviations from the original blueprint (owner decisions): the corridor is now a shaft; the mid-descent spatial pulses were removed (the three finale strokes replace them); particle count is 2.6 k, not 30-60 k (owner: far too many white specks); the jellyfish has no scroll "rests" during the fall (Phase 7 must time the copy to p windows instead of relying on rests).
 
 ### Camera rig
 - `CatmullRomCurve3` for the **camera position** and a second curve for the **look target**, both authored in Blender as curve objects. They are exported in the manifest so the world and the path are designed together.
@@ -211,7 +212,7 @@ Order: opaque world (front to back) → flora with alpha-tested fronds → jelly
 |---|---|---|
 | Draw calls | ≤ 120 | ≤ 60 |
 | Triangles on screen | ≤ 1.5 M | ≤ 350 k |
-| Particles | 30–60 k | 6–10 k |
+| Particles | 2.6 k (owner: restrained) | 0.9 k |
 | Total GLB + textures (gzip) | ≤ 12 MB | same assets, lower LODs selected |
 | Render resolution | DPR ≤ 2, governor may lower to 0.75× | DPR ≤ 1.5, base 0.75× |
 | Post-processing | half-resolution bloom | quarter-resolution bloom or off |

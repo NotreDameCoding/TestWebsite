@@ -28,7 +28,7 @@ def ramp(segs):
     f.total = sum(s[0] for s in segs); return f
 
 # the complete cinematic descent: one deliberate scroll from top to bottom, a little rest at each chapter
-FULL = ramp([(3.0, 0.0, 0.0, "l"), (6.0, 0.0, 0.14, "s"), (6.0, 0.14, 0.32, "s"), (1.5, 0.32, 0.34, "l"), (6.0, 0.34, 0.54, "s"), (1.2, 0.54, 0.54, "l"), (6.0, 0.54, 0.76, "s"), (6.0, 0.76, 0.95, "s"), (6.0, 0.95, 1.0, "s")])
+FULL = ramp([(3.0, 0.0, 0.0, "l"), (5.0, 0.0, 0.12, "s"), (13.0, 0.12, 0.80, "s"), (3.0, 0.80, 0.86, "s"), (2.0, 0.86, 0.86, "l"), (9.0, 0.86, 0.97, "s"), (3.0, 0.97, 1.0, "s")])
 # representative interaction tests, one after another (each labelled in the HUD)
 TESTS = [
     ("SLOW down", ramp([(1.0, 0.10, 0.10, "l"), (9.0, 0.10, 0.20, "l"), (2.5, 0.20, 0.20, "l")])),

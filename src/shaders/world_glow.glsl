@@ -49,5 +49,7 @@ float abyssDim(vec3 wp) {
   float d = length(wp - uJellyPos);
   float front = (1.0 - smoothstep(uReveal.x - uReveal.y, uReveal.x, d)) * (1.0 - 0.45 * smoothstep(40.0, 240.0, d)) * step(0.5, uReveal.x);
   float pool = uReveal.w * exp(-d * d / (2.0 * uReveal.z * uReveal.z));
-  return mix(uDark, 1.0, clamp(max(front, pool), 0.0, 1.0));
+  return mix(uDark, 0.5, clamp(max(front, pool), 0.0, 1.0));      // fully revealed = a cool, still-dark cove (like the reference), not a lit room
 }
+// Bioluminescence keeps most of its strength even in the dark, so coloured light shapes stay readable on the way down.
+float abyssGlowGain(float d) { return mix(0.3, 1.0, clamp((d - uDark) / (0.5 - uDark), 0.0, 1.0)); }

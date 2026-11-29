@@ -1,7 +1,7 @@
 // Marine snow / plankton: GPU points wrapped in a box around the camera, drifting, depth-sized, soft.
-uniform float uTime; uniform vec3 uBox; uniform float uSize; uniform float uScale; uniform float uDown; uniform vec3 uTrail;
+uniform float uTime; uniform vec3 uBox; uniform float uSize; uniform float uScale; uniform float uDown; uniform vec3 uTrail; uniform float uStreak;
 attribute float aSeed;
-varying float vA; varying float vAmber;
+varying float vA; varying float vAmber; varying float vS; varying float vOrb;
 void main() {
   vec3 p = position;
   float s = aSeed * 6.2831;
@@ -15,8 +15,10 @@ void main() {
   vec4 mv = viewMatrix * vec4(wp, 1.0);
   float dist = max(-mv.z, 0.4);
   float r = fract(aSeed * 17.0);
-  gl_PointSize = clamp(uSize * (0.5 + aSeed) * uScale / dist, 1.0, 6.0);
-  vA = smoothstep(uBox.x * 0.5, uBox.x * 0.22, length(rel)) * (0.04 + 0.96 * r * r * r) * cloud * smoothstep(0.6, 3.5, dist);
-  vAmber = step(0.985, fract(aSeed * 31.0));
+  float orb = step(0.992, fract(aSeed * 53.0));                                     // a few large, soft, coloured bokeh orbs (like the reference); everything else is faint blue-grey dust
+  vOrb = orb; vS = uStreak;
+  gl_PointSize = clamp(uSize * (0.5 + aSeed) * uScale / dist * (1.0 + orb * 5.0), 1.0, 6.0 + orb * 18.0) * (1.0 + uStreak * 2.2);
+  vA = smoothstep(uBox.x * 0.5, uBox.x * 0.22, length(rel)) * (0.04 + 0.96 * r * r * r) * cloud * smoothstep(0.6, 3.5, dist) * (1.0 + orb * 2.5);
+  vAmber = step(0.55, fract(aSeed * 31.0));
   gl_Position = projectionMatrix * mv;
 }

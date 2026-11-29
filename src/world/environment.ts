@@ -28,6 +28,9 @@ export class Environment {
   async load(url = asset("world-manifest.json"), onProgress?: (f: number) => void) {
     const man: Manifest = (this.manifest = await (await fetch(url)).json());
     const solid = makeWorldMaterial(this.u, "solid", this.q.glowCount), glass = makeWorldMaterial(this.u, "glass", this.q.glowCount);
+    const coolSolid = makeWorldMaterial(this.u, "solid", this.q.glowCount, 0.72, 0.8), coolGlass = makeWorldMaterial(this.u, "glass", this.q.glowCount, 0.72, 0.8);
+    const rockSolid = makeWorldMaterial(this.u, "solid", this.q.glowCount, 0, 0.4), faunaGlass = makeWorldMaterial(this.u, "glass", this.q.glowCount, 0.4), faunaSolid = makeWorldMaterial(this.u, "solid", this.q.glowCount, 0.4);   // rock = dark silhouettes; creatures lean cyan, never white   // corals + fronds are tinted blue-white (reference)
+    const isCool = (key: string) => /models\/(coral|flora)\.glb/.test(key);
     const files = [...new Set(Object.values(man.assets).map((a) => a.file)), man.terrain.file]; let done = 0;
     const gltfs = new Map(await Promise.all(files.map(async (f) => { const g = await loadGLB(asset(f)); onProgress?.(++done / files.length * 0.8); return [f, g] as const; })));
 
@@ -35,7 +38,7 @@ export class Environment {
     const tmeshes = meshesByName(gltfs.get(man.terrain.file)!);
     for (const [key, c] of Object.entries(man.terrain.chunks)) {
       const [cx, cy] = key.split("_"); const lods: Mesh[] = [];
-      for (let l = 0; l < 3; l++) { const src = tmeshes.get(`terrain_${cx}_${cy}_L${l}`); if (!src) continue; const m = new Mesh(toCommonGeometry(src), solid); m.visible = false; m.frustumCulled = true; lods.push(m); this.group.add(m); }
+      for (let l = 0; l < 3; l++) { const src = tmeshes.get(`terrain_${cx}_${cy}_L${l}`); if (!src) continue; const m = new Mesh(toCommonGeometry(src), rockSolid); m.visible = false; m.frustumCulled = true; lods.push(m); this.group.add(m); }
       this.terrain.push({ y0: c.min[1], y1: c.max[1], lods, lod: -1 });
     }
 
@@ -66,8 +69,9 @@ export class Environment {
     for (const [key, recs] of groups) {
       const assets = [...new Set(recs.map((r) => r.a))]; let mv = 0, mi = 0;
       for (const a of assets) for (const g of geo.get(a)!) { mv += g.attributes.position.count; mi += g.index!.count; }
-      const kind = key.endsWith("glass") ? glass : solid;
-      const bm = new BatchedMesh(recs.length, mv, mi, kind as MeshStandardMaterial); bm.perObjectFrustumCulled = true; bm.sortObjects = kind === glass; bm.frustumCulled = false;
+      const isGlassKey = key.endsWith("glass"), isFauna = key.includes("models/fauna.glb"), isRock = /models\/(rocks|grotto|gate)\.glb/.test(key);
+      const kind = isGlassKey ? (isCool(key) ? coolGlass : isFauna ? faunaGlass : glass) : (isCool(key) ? coolSolid : isFauna ? faunaSolid : isRock ? rockSolid : solid);
+      const bm = new BatchedMesh(recs.length, mv, mi, kind as MeshStandardMaterial); bm.perObjectFrustumCulled = true; bm.sortObjects = isGlassKey; bm.frustumCulled = false;
       const ids = new Map<string, number[]>(); for (const a of assets) ids.set(a, geo.get(a)!.map((g) => bm.addGeometry(g)));
       const items: Item[] = [];
       for (const r of recs) {

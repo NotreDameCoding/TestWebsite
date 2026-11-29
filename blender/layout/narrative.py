@@ -47,33 +47,20 @@ def _key(p, x, y, z, yaw, pitch, reach=12.0):
     return (p, (x, y, z), (round(x + reach * sy * cp, 2), round(y + reach * cy * cp, 2), round(z + reach * sp, 2)))
 
 _PATH = [
-    # p      x      y      z    yaw  pitch     (z is chosen from the seabed profile: z >= floor(y - 2) + 5 so the camera hugs each drop)
-    (0.000,  0.0,  -3.0,  -1.8,   6,  -2),    # opening: suspended in the twilight, well below the grotto roof
-    (0.050,  0.4,  -2.4,  -2.2,   8,  -3),    # (hold: the jelly floats, nothing travels)
-    (0.100, -0.8,   3.5,  -4.6,   2,  -8),    # initiation: it commits, drifting left
-    (0.160, -2.4,  12.5,  -5.0, -10, -12),    # lining up with the shelf edge
-    (0.215, -3.6,  16.4,  -6.5, -14, -16),    # over the lip
-    (0.250, -3.4,  18.6, -14.5, -14, -16),    # the drop: ~30 m down for ~6 m forward
-    (0.285, -2.8,  20.4, -26.0,  -8, -14),
-    (0.325, -0.4,  22.2, -34.0,   6, -10),
-    (0.365,  2.2,  24.5, -36.5,  14,  -7),    # lands on the coral terrace, swings right
-    (0.405,  5.0,  28.0, -37.0,  22,  -5),
-    (0.430,  5.6,  30.0, -37.0,  20,  -5),    # craft rest
-    (0.460,  5.0,  32.5, -37.0,  14,  -5),
-    (0.520,  0.0,  38.5, -37.0, -14,  -6),    # sways back left
-    (0.570, -3.4,  44.5, -37.5, -22,  -8),
-    (0.615, -3.0,  50.0, -38.0, -10, -10),    # approaches the trench wall
-    (0.650, -2.2,  54.8, -45.5,  -6, -14),
-    (0.680, -1.0,  57.4, -54.5,   0, -16),    # drops into the basalt trench
-    (0.705,  0.2,  59.4, -61.5,   8, -10),
-    (0.735,  1.6,  62.0, -65.0,  16,  -6),    # (technology rest region)
-    (0.790,  2.0,  68.5, -65.5,  -6,  -6),    # glides along the trench
-    (0.835,  0.0,  78.0, -66.0, -14,  -8),
-    (0.875, -1.0,  84.5, -69.0,  -8, -12),    # over the basin lip
-    (0.905, -0.8,  88.2, -75.0,  -2, -14),
-    (0.935, -0.3,  91.2, -86.0,   0, -10),    # drops into the abyssal basin
-    (0.965,  0.0,  94.5, -90.5,   0,  -4),
-    (1.000,  0.0,  95.0, -90.5,   0,  -4),    # final suspension (illumination)
+    # V2 "shaft": the path is a fall (-z) with a slow +-3 m sway in x and ~7 m of forward drift in y.  No floor exists before the basin (z -100).
+    # p      x     y      z     yaw  pitch
+    (0.000,  0.0,  -3.0,  -1.8,   6,   7),    # suspended at the grotto mouth
+    (0.050,  0.4,  -2.6,  -2.2,   8,   5),    # (hold)
+    (0.120, -0.6,  -1.8,  -9.0,   4,  -3),    # it commits and begins to fall
+    (0.220, -1.8,  -1.0, -26.0,  -4,  -6),    # falling fast
+    (0.340, -2.8,  -0.2, -47.0,  -8,  -5),
+    (0.460, -1.2,   0.6, -64.0,  -2,  -5),
+    (0.580,  1.6,   1.4, -77.0,   6,  -4),
+    (0.700,  2.6,   2.2, -85.5,   8,  -4),
+    (0.800,  1.2,   3.0, -90.5,   3,  -6),    # decelerating
+    (0.860,  0.2,   3.6, -92.2,   0, -11),    # landed, un-illuminated
+    (0.970,  0.0,   4.0, -92.6,   0, -14),
+    (1.000,  0.0,   4.0, -92.6,   0, -14),
 ]
 CAMERA_KEYS = [_key(*k) for k in _PATH]
 
@@ -82,26 +69,10 @@ CAMERA_KEYS = [_key(*k) for k in _PATH]
 # the bell. Rules: whole organism (bell + ~2 m of strands) on screen (bell ndc_y 0.15-0.45 at
 # these distances); camera never below the bell looking up into it.
 JELLY_KEYS = [
-    # Refined directive (owner): a majestic descent. The hero stays LARGE and dominant but is no longer pinned to one slot:
-    #   0.00-0.05 initial suspension (high, right of the opening copy) -> 0.05-0.30 initiation + sustained descent (it sinks lower
-    #   on screen and sways left in a slow S-curve, a little farther back so the whole organism stays in frame) -> 0.30-0.80
-    #   it weaves right/left around the copy slots -> 0.80-0.97 it decelerates and rises into the high final suspension (ndc y 0.5,
-    #   tentacle tips clear the bottom copy).  Interpolated with Catmull-Rom (no stop-and-go at keys).  Never straight down.
-    (0.00, 0.32, 0.40, 4.6),
-    (0.05, 0.32, 0.40, 4.6),
-    (0.11, 0.22, 0.33, 5.0),
-    (0.18, 0.02, 0.17, 5.6),
-    (0.26, -0.20, 0.06, 6.0),
-    (0.34, -0.30, 0.04, 6.0),
-    (0.43, -0.34, 0.10, 5.6),
-    (0.52, -0.12, 0.12, 5.8),
-    (0.60, 0.18, 0.10, 5.9),
-    (0.66, 0.30, 0.12, 5.6),
-    (0.76, 0.15, 0.20, 5.6),
-    (0.86, 0.04, 0.34, 5.5),
-    (0.93, 0.00, 0.46, 5.5),
-    (0.97, 0.00, 0.50, 5.5),
-    (1.00, 0.00, 0.50, 5.5),
+    # V2: stays big and central, sways gently in x (slight, S-shaped), sinks a little lower in frame while falling (the camera trails it), lands high for the finale.
+    (0.00, 0.30, 0.38, 4.6), (0.05, 0.30, 0.38, 4.6), (0.14, 0.12, 0.22, 5.0), (0.26, -0.16, 0.10, 5.2), (0.38, -0.28, 0.06, 5.2),
+    (0.50, 0.04, 0.08, 5.2), (0.62, 0.26, 0.08, 5.2), (0.74, 0.10, 0.14, 5.3), (0.82, -0.04, 0.30, 5.4), (0.88, 0.00, 0.44, 5.5),
+    (0.97, 0.00, 0.50, 5.5), (1.00, 0.00, 0.50, 5.5),
 ]
 
 # Portrait (< 0.8 aspect) override: jellyfish centred high, copy in lower third.
@@ -110,20 +81,21 @@ PORTRAIT_JELLY_NDC = (0.0, 0.40)
 # --- Light per chapter --------------------------------------------------------
 # downwell = surface light strength (relative), fog = colour + visibility.
 LIGHT_KEYS = [
-    # p,    downwell, fog_hex,   visibility_m, exposure
+    # p,    downwell, fog_hex,   visibility_m, exposure     (surface light fades fast with depth; the hero lands in the dark)
     (0.00, 1.00, "#0A2140", 70.0, 1.00),
-    (0.24, 0.55, "#081B36", 62.0, 1.00),
-    (0.43, 0.22, "#06152B", 55.0, 1.05),
-    (0.64, 0.06, "#040E1F", 48.0, 1.30),
-    (0.88, 0.00, "#020812", 60.0, 1.10),
-    (1.00, 0.00, "#020812", 90.0, 1.15),   # final pulse lifts visibility for the reveal
+    (0.20, 0.45, "#081B36", 62.0, 1.00),
+    (0.40, 0.12, "#06152B", 55.0, 1.05),
+    (0.60, 0.02, "#040E1F", 48.0, 1.30),
+    (0.80, 0.00, "#020812", 60.0, 1.10),
+    (1.00, 0.00, "#020812", 90.0, 1.15),
 ]
 
 # Spatial light pulses (scroll-triggered; ambient pulses are time-based at runtime)
 PULSE_EVENTS = [
-    dict(p=0.40, speed_mps=7.0, max_radius_m=30.0, color="#7DF9F0", strength=0.8),
-    dict(p=0.62, speed_mps=8.0, max_radius_m=35.0, color="#7DF9F0", strength=0.7),
-    dict(p=0.93, speed_mps=14.0, max_radius_m=140.0, color="#A6FFF4", strength=1.0, finale=True),
+    # the three illumination strokes (the bell contracts at each; see Narrative.finale in src/narrative/narrative.ts)
+    dict(p=0.860, speed_mps=14.0, max_radius_m=60.0, color="#7DF9F0", strength=0.6),
+    dict(p=0.900, speed_mps=14.0, max_radius_m=140.0, color="#8FE8FF", strength=0.8),
+    dict(p=0.945, speed_mps=14.0, max_radius_m=300.0, color="#A6FFF4", strength=1.0, finale=True),
 ]
 
 

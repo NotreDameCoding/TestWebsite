@@ -8,22 +8,22 @@ const ATTRS = ["position", "normal", "color", "_radial", "_inner", "_strand", "_
 const RAMP = ["#1E8FC0", "#2F6FD8", "#5B6EE2", "#9A70E0", "#FF8FB0"];
 
 /** lag: 0 none, 1 tentacles/strands (trail vector T), 2 oral arms + manubrium (trail vector A). primary: one of the TWO primary glow sources. */
-interface Part { mode: 0 | 1 | 2; strength: number; base: number; order: number; side: Side; lag: 0 | 1 | 2; len: number; primary?: boolean; }
+interface Part { mode: 0 | 1 | 2; strength: number; base: number; order: number; side: Side; lag: 0 | 1 | 2; len: number; primary?: boolean; spark?: number; glint?: number; }
 const PARTS: Record<string, Part> = {
-  Jelly_Manubrium:   { mode: 1, strength: 1.5,  base: 0.30, order: 10, side: DoubleSide, lag: 2, len: 0.9, primary: true },
-  Jelly_OralArms:    { mode: 1, strength: 1.1,  base: 0.20, order: 11, side: DoubleSide, lag: 2, len: 1.6 },
-  Jelly_Tentacles:   { mode: 1, strength: 1.2,  base: 0.55, order: 12, side: DoubleSide, lag: 1, len: 2.0 },
-  Jelly_FineStrands: { mode: 1, strength: 1.2,  base: 0.55, order: 13, side: DoubleSide, lag: 1, len: 2.0 },
+  Jelly_Manubrium:   { mode: 1, strength: 1.5,  base: 0.30, order: 10, side: DoubleSide, lag: 2, len: 0.9, primary: true, spark: 1.5 },
+  Jelly_OralArms:    { mode: 1, strength: 1.1,  base: 0.20, order: 11, side: DoubleSide, lag: 2, len: 1.6, spark: 0.9, glint: 0.5 },
+  Jelly_Tentacles:   { mode: 1, strength: 1.2,  base: 0.55, order: 12, side: DoubleSide, lag: 1, len: 2.0, glint: 1.0 },
+  Jelly_FineStrands: { mode: 1, strength: 1.2,  base: 0.55, order: 13, side: DoubleSide, lag: 1, len: 2.0, glint: 0.7 },
   Jelly_Fringe:      { mode: 1, strength: 1.2,  base: 0.55, order: 14, side: DoubleSide, lag: 1, len: 2.0 },
-  Jelly_Gonads:      { mode: 2, strength: 1.15, base: 0.95, order: 15, side: DoubleSide, lag: 0, len: 1, primary: true },
+  Jelly_Gonads:      { mode: 2, strength: 1.3,  base: 0.95, order: 15, side: DoubleSide, lag: 0, len: 1, primary: true, spark: 0.8 },
   Jelly_Canals:      { mode: 2, strength: 1.15, base: 0.95, order: 16, side: DoubleSide, lag: 0, len: 1 },
-  Jelly_RingBeads:   { mode: 2, strength: 1.15, base: 0.95, order: 17, side: DoubleSide, lag: 0, len: 1, primary: true },
+  Jelly_RingBeads:   { mode: 2, strength: 1.9,  base: 0.95, order: 17, side: DoubleSide, lag: 0, len: 1, primary: true, spark: 1.0 },
   Jelly_Photophores: { mode: 2, strength: 2.4,  base: 1.0,  order: 20, side: DoubleSide, lag: 0, len: 1 },
 };
 
 /** Appendage follow-through tuning (metres of tip offset at "fast" scroll speed, and the time constant of each of the two cascaded low-passes). */
-const TENT = { amp: 0.7, tau: 0.40 }, TENT2 = { amp: 0.95, tau: 0.80 }, ARM = { amp: 0.5, tau: 0.25 }, ARM2 = { amp: 0.62, tau: 0.55 }, V_WORLD = 13;   // two families per appendage type: strands mix between them (independent trailing)
-const PULSE_PERIOD = 3.4;
+const TENT = { amp: 0.95, tau: 0.40 }, TENT2 = { amp: 1.25, tau: 0.80 }, ARM = { amp: 0.65, tau: 0.25 }, ARM2 = { amp: 0.8, tau: 0.55 }, V_WORLD = 18;   // two families per appendage type: strands mix between them (independent trailing)
+const PULSE_PERIOD = 2.0;                 // x1.7 faster than the 3.4 s of iteration 3
 
 /** The hero. Bell contraction cycle + velocity-driven trailing of tentacles and oral arms (System B). Rest pose is the settled state. */
 export class Jellyfish {
@@ -39,23 +39,23 @@ export class Jellyfish {
   static async load(url = asset("models/jellyfish.glb")): Promise<Jellyfish> {
     const j = new Jellyfish(), meshes = meshesByName(await loadGLB(url)), geos = new Map<string, BufferGeometry>();
     for (const [name, m] of meshes) geos.set(name, flattenGeometry(m, ATTRS));
-    const mk = (mode: number, strength: number, base: number, side: Side, lag: number, len: number, primary: boolean, depthWrite = false) => {
+    const mk = (mode: number, strength: number, base: number, side: Side, lag: number, len: number, primary: boolean, spark = 0, glint = 0, depthWrite = false) => {
       const m = new ShaderMaterial({
         vertexShader: vert, fragmentShader: frag, transparent: true, depthWrite, side, defines: { MODE: mode, LAG: lag },
         uniforms: { uStrength: { value: strength }, uBase: { value: base }, uGain: j.gain, uOpacity: j.opacity, uTime: j.uTime, uContract: j.uContract, uSwayAmt: j.uSwayAmt, uCalm: j.uCalm,
-          uLag: { value: lag === 2 ? j.lagA : j.lagT }, uLag2: { value: lag === 2 ? j.lagA2 : j.lagT2 }, uContract2: j.uContract2, uLen: { value: len }, uPrimary: primary ? j.uPrimary : { value: 1 },
+          uLag: { value: lag === 2 ? j.lagA : j.lagT }, uLag2: { value: lag === 2 ? j.lagA2 : j.lagT2 }, uContract2: j.uContract2, uLen: { value: len }, uSpark: { value: spark }, uGlint: { value: glint }, uPrimary: primary ? j.uPrimary : { value: 1 },
           uC0: { value: new Color(RAMP[0]) }, uC1: { value: new Color(RAMP[1]) }, uC2: { value: new Color(RAMP[2]) }, uC3: { value: new Color(RAMP[3]) }, uC4: { value: new Color(RAMP[4]) }, uPale: { value: new Color("#A8A0E8") } },
       });
       j.materials.push(m); return m;
     };
     const bell = geos.get("Jelly_Bell");
     if (bell) {                                   // two passes so the inner (back) and outer (front) surfaces layer correctly
-      const back = new Mesh(bell, mk(0, 0.6, 0, BackSide, 0, 1, false)); back.renderOrder = 18; const front = new Mesh(bell, mk(0, 0.6, 0, FrontSide, 0, 1, false)); front.renderOrder = 22;
+      const back = new Mesh(bell, mk(0, 0.6, 0, BackSide, 0, 1, false, 0)); back.renderOrder = 18; const front = new Mesh(bell, mk(0, 0.6, 0, FrontSide, 0, 1, false, 1.0)); front.renderOrder = 22;
       back.frustumCulled = front.frustumCulled = false; j.group.add(back, front); j.parts.set("bell_back", back); j.parts.set("bell_front", front);
     }
     for (const [name, p] of Object.entries(PARTS)) {
       const g = geos.get(name); if (!g) continue;
-      const mesh = new Mesh(g, mk(p.mode, p.strength, p.base, p.side, p.lag, p.len, !!p.primary)); mesh.renderOrder = p.order; mesh.frustumCulled = false; j.group.add(mesh); j.parts.set(name, mesh);
+      const mesh = new Mesh(g, mk(p.mode, p.strength, p.base, p.side, p.lag, p.len, !!p.primary, p.spark ?? 0, p.glint ?? 0)); mesh.renderOrder = p.order; mesh.frustumCulled = false; j.group.add(mesh); j.parts.set(name, mesh);
     }
     j.addHalos(); j.group.frustumCulled = false; return j;
   }
@@ -80,12 +80,13 @@ export class Jellyfish {
    * Advance the jelly's own motion.  `pos` = the jelly's scroll-defined world position this frame; velocity is estimated from it, so the trailing
    * reacts to ANY motion (scroll, reversal, camera travel) and settles to zero when the jelly stops.  `calm` (0..1) scales the response (reduced motion).
    */
-  animate(time: number, dt: number, pos: Vector3, speed: number, calm = 1) {
+  animate(time: number, dt: number, pos: Vector3, speed: number, calm = 1, scripted?: { g: number; bell: number }) {
     this.uTime.value = time; this.uCalm.value = calm; this.uSwayAmt.value = 1;
     // bell: asymmetric contraction cycle (quick power stroke, slow recovery) with an irregular rhythm; faster scrolling quickens it a little
-    this.bonusPhase += dt * 0.22 * Math.min(speed, 1.2) / PULSE_PERIOD;
-    const cyc = (t: number) => { const ph = ((t / PULSE_PERIOD + 0.12 * Math.sin(t * 0.37) + this.bonusPhase) % 1 + 1) % 1; return ph < 0.26 ? Math.sin((ph / 0.26) * Math.PI * 0.5) : Math.pow(1 - (ph - 0.26) / 0.74, 1.6); };
-    const c = cyc(time), amt = 0.55 + 0.45 * calm; this.contract = c; this.uContract.value = c * amt; this.uContract2.value = cyc(time - 0.55) * amt;   // the contraction wave reaches the strand tips ~0.5 s later
+    const period = PULSE_PERIOD * (1 + (1 - calm) * 1.2);                    // reduced motion: slow, gentle breathing
+    this.bonusPhase += dt * 0.22 * Math.min(speed, 1.2) / period;
+    const cyc = (t: number) => { const ph = ((t / period + 0.12 * Math.sin(t * 0.37) + this.bonusPhase) % 1 + 1) % 1; return ph < 0.26 ? Math.sin((ph / 0.26) * Math.PI * 0.5) : Math.pow(1 - (ph - 0.26) / 0.74, 1.6); };
+    const g = scripted ? scripted.g : 0, sb = scripted ? scripted.bell : 0, c = cyc(time) * (1 - g) + sb * g, c2 = cyc(time - 0.35) * (1 - g) + sb * g * 0.9, amt = 0.55 + 0.45 * calm; this.contract = c; this.uContract.value = c * amt; this.uContract2.value = c2 * amt;   // the contraction wave reaches the strand tips ~0.5 s later
     this.bob = lowpass(this.bob, 0.04 * (c - 0.3) * calm, 0.18, dt);                                                                                  // tiny recoil: the body rises on the power stroke
     // jelly world velocity (EMA) -> soft-clipped drive (<= 1) -> cascaded low-passes per appendage family (no overshoot, settles in ~1 s)
     if (!this.havePrev || dt <= 1e-5) { this.prev.copy(pos); this.havePrev = true; } else {
