@@ -1,6 +1,6 @@
 import { BatchedMesh, Group, Matrix4, Mesh, Quaternion, Vector3, type BufferGeometry, type MeshStandardMaterial } from "three";
 import { bq, bv } from "../core/coords";
-import { loadGLB, meshesByName, toCommonGeometry } from "../core/assets";
+import { asset, loadGLB, meshesByName, toCommonGeometry } from "../core/assets";
 import type { QualityCfg } from "../core/quality";
 import { makeWorldMaterial } from "./materials";
 import type { WorldUniforms } from "./uniforms";
@@ -25,11 +25,11 @@ export class Environment {
   private frame = 0; private lastCam = new Vector3(1e9, 0, 0);
   constructor(private u: WorldUniforms, private q: QualityCfg) {}
 
-  async load(url = "/world-manifest.json", onProgress?: (f: number) => void) {
+  async load(url = asset("world-manifest.json"), onProgress?: (f: number) => void) {
     const man: Manifest = (this.manifest = await (await fetch(url)).json());
     const solid = makeWorldMaterial(this.u, "solid", this.q.glowCount), glass = makeWorldMaterial(this.u, "glass", this.q.glowCount);
     const files = [...new Set(Object.values(man.assets).map((a) => a.file)), man.terrain.file]; let done = 0;
-    const gltfs = new Map(await Promise.all(files.map(async (f) => { const g = await loadGLB("/" + f); onProgress?.(++done / files.length * 0.8); return [f, g] as const; })));
+    const gltfs = new Map(await Promise.all(files.map(async (f) => { const g = await loadGLB(asset(f)); onProgress?.(++done / files.length * 0.8); return [f, g] as const; })));
 
     // ---- terrain rows (plain meshes, LOD by distance along the descent)
     const tmeshes = meshesByName(gltfs.get(man.terrain.file)!);

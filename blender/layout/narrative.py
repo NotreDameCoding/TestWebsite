@@ -38,17 +38,18 @@ CHAPTERS = [
 # --- Camera keys ------------------------------------------------------------
 # (p, camera position, look target). Authored against the terrain profile in
 # blockout.py: the camera stays 8-14 m above the local floor.
+# Refined directive: keys at 0.14-0.88 were lifted (5-16 m) so the camera clears the shelf/trench cliffs (it previously clipped into terrain around p 0.19, 0.5-0.6, 0.75-0.85; found by the full-descent preview).
 CAMERA_KEYS = [
     (0.00, (0.0,   -3.0,   0.0), (0.6,  10.0,  -2.0)),
     (0.03, (0.0,   -1.5,  -0.4), (0.6,  12.0,  -2.8)),
-    (0.14, (0.6,    8.0,  -3.0), (0.0,  19.0,  -9.0)),
-    (0.24, (-2.5,  17.0, -15.0), (-1.0, 28.0, -21.0)),
-    (0.34, (0.5,   26.0, -32.0), (-0.5, 38.0, -39.0)),
-    (0.43, (2.0,   33.0, -38.5), (-1.0, 45.0, -42.5)),
-    (0.54, (0.0,   47.0, -46.0), (0.0,  58.0, -55.0)),
-    (0.64, (-1.5,  61.0, -65.0), (0.5,  73.0, -70.0)),
-    (0.76, (0.0,   76.0, -74.0), (0.0,  88.0, -86.0)),
-    (0.88, (0.0,   90.0, -89.0), (0.0, 103.0, -92.5)),
+    (0.14, (0.6,    8.0,    2.1), (0.0,   19.0,   -3.9)),
+    (0.24, (-2.5,   17.0,   -4.9), (-1.0,   28.0,  -10.9)),
+    (0.34, (0.5,   26.0,  -26.9), (-0.5,   38.0,  -33.9)),
+    (0.43, (2.0,   33.0,  -33.4), (-1.0,   45.0,  -37.4)),
+    (0.54, (0.0,   47.0,  -35.9), (0.0,   58.0,  -44.9)),
+    (0.64, (-1.5,   61.0,  -49.5), (0.5,   73.0,  -54.5)),
+    (0.76, (0.0,   76.0,  -65.7), (0.0,   88.0,  -77.7)),
+    (0.88, (0.0,   90.0,  -72.5), (0.0,  103.0,  -76.0)),
     (0.97, (0.0,   94.0, -90.0), (0.0, 110.0, -93.5)),
     (1.00, (0.0,   93.0, -89.5), (0.0, 110.0, -93.0)),
 ]
@@ -58,18 +59,24 @@ CAMERA_KEYS = [
 # the bell. Rules: whole organism (bell + ~2 m of strands) on screen (bell ndc_y 0.15-0.45 at
 # these distances); camera never below the bell looking up into it.
 JELLY_KEYS = [
-    # Owner direction: large on screen (~50-60% perceived height) for the WHOLE descent, including the arrival and the final
-    # illumination (whole organism always in frame).  The finale sits high (ndc y 0.5) so the tentacle tips clear the bottom copy.
-    (0.00, 0.34, 0.38, 4.5),
-    (0.03, 0.34, 0.37, 4.5),
-    (0.14, 0.26, 0.37, 4.8),
-    (0.24, 0.30, 0.35, 5.0),
-    (0.34, -0.10, 0.36, 5.0),
-    (0.43, -0.34, 0.35, 4.9),
-    (0.54, 0.00, 0.36, 5.2),
-    (0.64, 0.30, 0.35, 5.0),
-    (0.76, 0.05, 0.38, 5.0),
-    (0.88, 0.00, 0.42, 5.2),
+    # Refined directive (owner): a majestic descent. The hero stays LARGE and dominant but is no longer pinned to one slot:
+    #   0.00-0.05 initial suspension (high, right of the opening copy) -> 0.05-0.30 initiation + sustained descent (it sinks lower
+    #   on screen and sways left in a slow S-curve, a little farther back so the whole organism stays in frame) -> 0.30-0.80
+    #   it weaves right/left around the copy slots -> 0.80-0.97 it decelerates and rises into the high final suspension (ndc y 0.5,
+    #   tentacle tips clear the bottom copy).  Interpolated with Catmull-Rom (no stop-and-go at keys).  Never straight down.
+    (0.00, 0.32, 0.40, 4.6),
+    (0.05, 0.32, 0.40, 4.6),
+    (0.11, 0.22, 0.33, 5.0),
+    (0.18, 0.02, 0.17, 5.6),
+    (0.26, -0.20, 0.06, 6.0),
+    (0.34, -0.30, 0.04, 6.0),
+    (0.43, -0.34, 0.10, 5.6),
+    (0.52, -0.12, 0.12, 5.8),
+    (0.60, 0.18, 0.10, 5.9),
+    (0.66, 0.30, 0.12, 5.6),
+    (0.76, 0.15, 0.20, 5.6),
+    (0.86, 0.04, 0.34, 5.5),
+    (0.93, 0.00, 0.46, 5.5),
     (0.97, 0.00, 0.50, 5.5),
     (1.00, 0.00, 0.50, 5.5),
 ]
@@ -123,15 +130,13 @@ def camera_at(p):
 
 
 def jelly_frame_at(p):
-    """Return (ndc_x, ndc_y, distance) at p."""
+    """Return (ndc_x, ndc_y, distance) at p (Catmull-Rom through JELLY_KEYS: continuous velocity)."""
     ps = [k[0] for k in JELLY_KEYS]
     p = max(ps[0], min(ps[-1], p))
-    for j in range(len(ps) - 1):
-        if ps[j] <= p <= ps[j + 1]:
-            t = (p - ps[j]) / max(1e-9, ps[j + 1] - ps[j])
-            t = t * t * (3 - 2 * t)
-            return _lerp(JELLY_KEYS[j][1:], JELLY_KEYS[j + 1][1:], t)
-    return JELLY_KEYS[-1][1:]
+    i = next((j for j in range(len(ps) - 1) if ps[j] <= p <= ps[j + 1]), len(ps) - 2)
+    t = (p - ps[i]) / max(1e-9, ps[i + 1] - ps[i])
+    g = lambda j: JELLY_KEYS[max(0, min(len(JELLY_KEYS) - 1, j))][1:]
+    return _catmull(g(i - 1), g(i), g(i + 1), g(i + 2), t)
 
 
 def to_json():

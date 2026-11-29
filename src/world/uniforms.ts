@@ -12,5 +12,7 @@ export function createUniforms(glowN: number) {
     uPulse: { value: Array.from({ length: 4 }, () => new Vector4()) }, uPulseP: { value: Array.from({ length: 4 }, () => new Vector4(8, 0, 0, 0)) },
     uPulseCol: { value: new Vector3(0.65, 1.0, 0.96) },
     uGlowGain: { value: 3.0 },
+    uDark: { value: 0.3 },                         // pre-illumination multiplier on all environment light (the jelly's own pool is exempt)
+    uReveal: { value: new Vector4(0, 24, 3.2, 0.9) },   // x illumination-front radius (m), y edge width, z jelly pool sigma, w pool strength
   };
 }

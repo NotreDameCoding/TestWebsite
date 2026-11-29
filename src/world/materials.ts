@@ -12,7 +12,7 @@ export function makeWorldMaterial(u: WorldUniforms, kind: MatKind, glowN: number
   m.onBeforeCompile = (shader) => {
     shader.defines = { ...(shader.defines ?? {}), GLOW_N: glowN };
     Object.assign(shader.uniforms, { uViewInv: u.uViewInv, uGlowPos: u.uGlowPos, uGlowCol: u.uGlowCol, uGlowR: u.uGlowR, uJellyPos: u.uJellyPos, uJellyCol: u.uJellyCol,
-      uJellyR: u.uJellyR, uPulse: u.uPulse, uPulseP: u.uPulseP, uPulseCol: u.uPulseCol, uGlowGain: u.uGlowGain });
+      uJellyR: u.uJellyR, uPulse: u.uPulse, uPulseP: u.uPulseP, uPulseCol: u.uPulseCol, uGlowGain: u.uGlowGain, uDark: u.uDark, uReveal: u.uReveal });
     let f = shader.fragmentShader;
     f = glowGlsl + "\n" + f;
     f = f.replace("#include <color_fragment>", `#include <color_fragment>
@@ -24,7 +24,9 @@ export function makeWorldMaterial(u: WorldUniforms, kind: MatKind, glowN: number
       totalEmissiveRadiance += diffuseColor.rgb * glowW * uGlowGain;`);
     f = f.replace("#include <lights_fragment_end>", `#include <lights_fragment_end>
       { vec3 wpos = (uViewInv * vec4(-vViewPosition, 1.0)).xyz; vec3 wnor = normalize((uViewInv * vec4(normal, 0.0)).xyz);
-        reflectedLight.indirectDiffuse += abyssGlow(wpos, wnor) * diffuseColor.rgb; }`);
+        gDim = abyssDim(wpos);
+        reflectedLight.indirectDiffuse += (abyssGlow(wpos, wnor) * sqrt(gDim) + abyssJelly(wpos, wnor) / max(gDim, 0.05)) * diffuseColor.rgb; }`);
+    f = f.replace("#include <opaque_fragment>", `outgoingLight *= gDim;\n#include <opaque_fragment>`);
     shader.fragmentShader = f;
   };
   m.customProgramCacheKey = () => `world-${kind}-${glowN}`;

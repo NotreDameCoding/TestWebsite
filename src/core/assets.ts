@@ -2,6 +2,8 @@ import { BufferAttribute, BufferGeometry, Matrix4, Mesh, Object3D, Vector3 } fro
 import { GLTFLoader, type GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 
+/** Base-aware public asset URL (Vite `base`: "/" locally, repo path on GitHub Pages, "./" for the self-contained preview). */
+export const asset = (path: string) => import.meta.env.BASE_URL + path.replace(/^\//, "");
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
 const cache = new Map<string, Promise<GLTF>>();
 export function loadGLB(url: string): Promise<GLTF> {

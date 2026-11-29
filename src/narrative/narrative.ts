@@ -1,5 +1,6 @@
 import { Vector3, Color, MathUtils } from "three";
 import { bv } from "../core/coords";
+import { asset } from "../core/assets";
 
 /** Runtime port of blender/layout/narrative.py (the camera / jellyfish framing / light source of truth). Blender space in, three space out. */
 export interface Chapter { id: string; title: string; p_range: [number, number]; rest_p: number; zone: string; depth_label_m: number; text_slot: string | null; copy: string[]; }
@@ -16,7 +17,7 @@ const cr = (a: number, b: number, c: number, d: number, t: number) =>
 
 export class Narrative {
   constructor(public data: NarrativeData) {}
-  static async load(url = "/narrative.json"): Promise<Narrative> { return new Narrative(await (await fetch(url)).json()); }
+  static async load(url = asset("narrative.json")): Promise<Narrative> { return new Narrative(await (await fetch(url)).json()); }
 
   private sampleKeys(idx: 1 | 2, p: number): number[] {
     const keys = this.data.camera; p = MathUtils.clamp(p, keys[0][0], keys[keys.length - 1][0]);
@@ -33,11 +34,10 @@ export class Narrative {
   /** Hero jellyfish screen slot (ndc x, y) and distance from the camera. */
   jellyFrame(p: number): { nx: number; ny: number; d: number } {
     const k = this.data.jelly; p = MathUtils.clamp(p, k[0][0], k[k.length - 1][0]);
-    for (let j = 0; j < k.length - 1; j++) if (k[j][0] <= p && p <= k[j + 1][0]) {
-      const t = smooth01((p - k[j][0]) / Math.max(1e-9, k[j + 1][0] - k[j][0]));
-      return { nx: MathUtils.lerp(k[j][1], k[j + 1][1], t), ny: MathUtils.lerp(k[j][2], k[j + 1][2], t), d: MathUtils.lerp(k[j][3], k[j + 1][3], t) };
-    }
-    const l = k[k.length - 1]; return { nx: l[1], ny: l[2], d: l[3] };
+    let i = k.length - 2; for (let j = 0; j < k.length - 1; j++) if (k[j][0] <= p && p <= k[j + 1][0]) { i = j; break; }
+    const t = (p - k[i][0]) / Math.max(1e-9, k[i + 1][0] - k[i][0]), g = (j: number) => k[Math.max(0, Math.min(k.length - 1, j))];     // Catmull-Rom: continuous velocity (no stop-and-go at keys)
+    const c = (ch: number) => cr(g(i - 1)[ch], g(i)[ch], g(i + 1)[ch], g(i + 2)[ch], t);
+    return { nx: c(1), ny: c(2), d: c(3) };
   }
   /** World position (three space) of the hero jellyfish for a camera pose, aspect and scroll progress. */
   jellyPosition(p: number, aspect: number, camPos: Vector3, camTgt: Vector3, out = new Vector3()): Vector3 {
