@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "skills": {
+    "threejs-skills": {
+      "source": "sickn33/agentic-awesome-skills",
+      "commit": "ee8ccaad5d3e1ffc7b31dd236e54e0aadf0bba3b",
+      "sourceType": "github",
+      "skillPath": "skills/threejs-skills/SKILL.md",
+      "computedHash": "2ded1fc945184beb693355464db6a4f819cd2254e5f45988d67daba36baaa79f"
+    }
+  }
+}
